@@ -5,12 +5,26 @@ import { type RPBox } from '$lib/ergo/object';
 import { type Comment } from './commentObject';
 import { fetchComments, fetchCommentsByProfile } from './commentFetch';
 import {
-    COMMENT_TYPE_NFT_ID,
-    DISCUSSION_TYPE_NFT_ID,
+    COMMENT_TYPE_ID,
+    DISCUSSION_TYPE_ID,
     PROFILE_TOTAL_SUPPLY,
-    PROFILE_TYPE_NFT_ID,
-    SPAM_FLAG_NFT_ID
+    PROFILE_TYPE_ID,
+    SPAM_FLAG_TYPE_ID
 } from './envs';
+import { MAX_INLINE_CONTENT_BYTES } from 'reputation-system';
+
+/**
+ * The text of a comment goes in R9 in mode inline, so a box can hold it. A longer text would need a
+ * store of texts by digest (mode id), and the forum has none.
+ */
+function checkTextSize(text: string): void {
+    const bytes = new TextEncoder().encode(text).length;
+    if (bytes > MAX_INLINE_CONTENT_BYTES) {
+        throw new Error(
+            `The text has ${bytes} bytes, and a comment can have at most ${MAX_INLINE_CONTENT_BYTES} bytes. Make the text shorter.`
+        );
+    }
+}
 
 
 
@@ -29,7 +43,7 @@ export async function createProfileBox(): Promise<string> {
     const profileTxId = await generate_reputation_proof(
         PROFILE_TOTAL_SUPPLY,
         PROFILE_TOTAL_SUPPLY,
-        PROFILE_TYPE_NFT_ID,
+        PROFILE_TYPE_ID,
         undefined,
         true,
         { name: "Anon" },
@@ -87,13 +101,14 @@ async function getOrCreateProfileBox(): Promise<RPBox | null> {
 
 export async function postCommentAPI(projectId: string, text: string, sentiment: boolean): Promise<Comment> {
     console.log("API: postComment", { projectId, text });
+    checkTextSize(text);
 
     const inputProofBox = await getOrCreateProfileBox();
 
     const tx = await generate_reputation_proof(
         1,
         PROFILE_TOTAL_SUPPLY,
-        DISCUSSION_TYPE_NFT_ID,
+        DISCUSSION_TYPE_ID,
         projectId,
         sentiment,
         text,
@@ -126,13 +141,14 @@ export async function replyToCommentAPI(
     sentiment: boolean
 ): Promise<Comment> {
     console.log("API: replyToComment", { parentCommentId, projectId, text });
+    checkTextSize(text);
 
     const inputProofBox = await getOrCreateProfileBox();
 
     const tx = await generate_reputation_proof(
         1,
         PROFILE_TOTAL_SUPPLY,
-        COMMENT_TYPE_NFT_ID,
+        COMMENT_TYPE_ID,
         parentCommentId,
         sentiment,
         text,
@@ -166,7 +182,7 @@ export async function flagSpamAPI(targetCommentId: string): Promise<{ targetComm
     const tx = await generate_reputation_proof(
         1,
         PROFILE_TOTAL_SUPPLY,
-        SPAM_FLAG_NFT_ID,
+        SPAM_FLAG_TYPE_ID,
         targetCommentId,
         true,
         null,

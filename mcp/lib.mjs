@@ -9,8 +9,8 @@
  * in seed mode, submitted) via `reputation-system/node`'s `*_with_signer`
  * functions backed by a Signer selected below.
  */
-import { SeedSigner, UnsignedSigner, searchBoxes } from 'reputation-system/node';
-import { EXPLORER_API, PROFILE_TYPE_NFT_ID } from './core.mjs';
+import { SeedSigner, UnsignedSigner, searchBoxes, convertToRPBox } from 'reputation-system/node';
+import { EXPLORER_API, PROFILE_TYPE_ID, forumTypes } from './core.mjs';
 
 /**
  * Build the configured Signer from environment.
@@ -48,8 +48,8 @@ export function makeSigner() {
 
 /**
  * Fetch a reputation-proof (profile) box by id and shape it into the RPBox
- * `main_box` that `create_opinion_with_signer` consumes. R4 (rendered) is its
- * Type NFT id, required by the contract as a data input.
+ * `main_box` that `create_opinion_with_signer` consumes. R4 is the digest of the formal of its
+ * type, and R6 is the pair (locked, id): the library reads both (`convertToRPBox`).
  */
 export async function fetchMainBox(mainBoxId, explorerUri = EXPLORER_API) {
   if (!/^[0-9a-fA-F]{64}$/.test(mainBoxId || '')) {
@@ -64,29 +64,11 @@ export async function fetchMainBox(mainBoxId, explorerUri = EXPLORER_API) {
     throw new Error(`Box ${mainBoxId} holds no reputation token; not a valid profile box.`);
   }
 
-  return {
-    box: {
-      boxId: box.boxId,
-      value: box.value.toString(),
-      assets: (box.assets ?? []).map((a) => ({ tokenId: a.tokenId, amount: a.amount.toString() })),
-      ergoTree: box.ergoTree,
-      creationHeight: box.creationHeight,
-      additionalRegisters: Object.entries(box.additionalRegisters ?? {}).reduce((acc, [k, v]) => {
-        acc[k] = v.serializedValue;
-        return acc;
-      }, {}),
-      index: box.index ?? 0,
-      transactionId: box.transactionId
-    },
-    box_id: box.boxId,
-    type: { tokenId: box?.additionalRegisters?.R4?.renderedValue || '' },
-    token_id: reputationTokenId,
-    token_amount: Number(box.assets[0].amount),
-    object_pointer: box?.additionalRegisters?.R5?.renderedValue || '',
-    is_locked: box?.additionalRegisters?.R6?.renderedValue === 'true',
-    polarization: box?.additionalRegisters?.R8?.renderedValue === 'true',
-    content: {}
-  };
+  const main_box = convertToRPBox(box, reputationTokenId, forumTypes());
+  if (!main_box) {
+    throw new Error(`Box ${mainBoxId} is not a valid box of the reputation proof protocol (R6 must be a pair of Booleans).`);
+  }
+  return main_box;
 }
 
 /**
@@ -105,7 +87,7 @@ export async function resolveMainBox(signer, mainBoxId, explorerUri = EXPLORER_A
     throw new Error('No mainBoxId given and signer has no address to auto-discover a profile box.');
   }
   for await (const boxes of searchBoxes(
-    explorerUri, undefined, PROFILE_TYPE_NFT_ID, undefined, false, undefined, undefined, address, 100
+    explorerUri, undefined, PROFILE_TYPE_ID, undefined, false, undefined, undefined, address, 100
   )) {
     for (const box of boxes) {
       if (!box.assets?.length) continue;
@@ -113,7 +95,7 @@ export async function resolveMainBox(signer, mainBoxId, explorerUri = EXPLORER_A
     }
   }
   throw new Error(
-    `No unlocked PROFILE box found for ${address}. Create one first with create_profile, or pass mainBoxId explicitly.`
+    `No unlocked profile box found for ${address}. Create one first with create_profile, or pass mainBoxId explicitly.`
   );
 }
 

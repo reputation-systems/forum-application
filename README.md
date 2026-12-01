@@ -13,64 +13,73 @@ This repository describes a **decentralized Forum application** built on the Erg
 Every forum object is an Ergo box that follows a common reputation-proof contract and register layout. The contract protects a reputation token and ensures consistent on-chain structure across:
 
 * **Token(0)**: `(Coll[Byte], Long)` -> `(repTokenId, amount)` — the reputation token that this contract protects.
-* **R4**: `Coll[Byte]` -> `typeNftTokenId`
+* **R4**: `Coll[Byte]` -> the **digest of the formal of the opinion type**
 
-  * Purpose: identifies the object type (PROFILE, TOPIC, REPLY, SPAM_FLAG).
-* **R5**: `Coll[Byte]` -> `uniqueObjectData`
+  * Purpose: identifies the object type (PROFILE, DISCUSSION, COMMENT, SPAM_FLAG). A type has no token and no deployment: its id is the digest of its formal. See *Types* below.
+* **R5**: `Coll[Byte]` -> `object`
 
   * Purpose: type-specific identifier (see *Types & semantics* below).
-* **R6**: `Boolean` -> `isLocked`
+* **R6**: `(Boolean, Boolean)` -> `(locked, id)`
 
-  * Purpose: lock status. TOPIC, REPLY and SPAM_FLAG must be **locked** (`true`). PROFILE must be **unlocked** (`false`) so it can be updated.
+  * `locked`: lock status. DISCUSSION, COMMENT and SPAM_FLAG boxes are **locked** (`true`). PROFILE is **unlocked** (`false`) so it can be updated. A locked box cannot be unlocked, and its content and polarity cannot change.
+  * `id`: the mode of R9. The forum publishes its boxes in mode **inline** (`false`): R9 holds the text. In mode `id` (`true`), R9 holds the digest of the content, and the forum shows that the text is not available.
 * **R7**: `Coll[Byte]` -> `propositionBytes` of the owner
 
   * Purpose: owner proposition; used to prove control of the profile (owner must spend a box with this script to confirm ownership).
-* **R8**: `Boolean` -> `customFlag`
+* **R8**: `Boolean` -> `positive`
 
-  * Purpose: opinion flag (positive/negative) for TOPIC/REPLY; ignored for PROFILE and SPAM_FLAG.
-* **R9**: `Coll[Byte]` -> `reserved_1`
+  * Purpose: opinion flag (positive/negative) for DISCUSSION/COMMENT; ignored for PROFILE; always `true` for SPAM_FLAG.
+* **R9**: `Coll[Byte]` -> content
 
-  * Purpose: free/variable payload: profile data, topic message, reply content, or other application data.
+  * Purpose: profile data, discussion text, comment text. A comment is at most `MAX_INLINE_CONTENT_BYTES` (2048) bytes in UTF-8, because a box has a limit of 4096 bytes in all.
 
+## Types
+
+The types of the forum are descriptors in `src/lib/descriptors/`. Each descriptor has **tags**, **prose** and a **formal**. Only the formal gives the identity: the id of a type is the blake2b-256 digest of its formal, and it is the R4 of its boxes. A change to the formal gives another type. `src/lib/ergo/types.ts` reads the descriptors and gives the ids (`DISCUSSION_TYPE_ID`, `COMMENT_TYPE_ID`, `SPAM_FLAG_TYPE_ID`). The reserve box (profile) uses the type `reputation-profile` of the `reputation-system` library.
+
+| Type | Descriptor | R5 (object) |
+| --- | --- | --- |
+| `reputation-profile` | library | the id of the proof token |
+| `forum-discussion` | `forum-discussion.descriptor` | the id of the discussion (topic) |
+| `forum-comment` | `forum-comment.descriptor` | the box id of the comment that it answers |
+| `forum-spam-flag` | `forum-spam-flag.descriptor` | the box id of the comment that it reports |
 
 ## Object Types and How They Map to Registers
 
-**R4 values** (examples): `PROFILE`, `TOPIC`, `REPLY`, `SPAM_FLAG`.
+* **PROFILE** (`reputation-profile`)
 
-* **PROFILE**
-
-  * `R5`: `profile_token_id` (the token id used to identify the profile within the reputation collection — often the same as the token in Token(0)).
-  * `R6`: `false` (profiles are updatable).
+  * `R5`: `profile_token_id` (the id of the proof token, the same as the token in Token(0)). A box with this object is a reserve box.
+  * `R6`: `(false, false)` (profiles are updatable).
   * `R8`: ignored.
-  * `R9`: profile data (username, bio, reputation metadata, optionally an encoded stake/locked tokens metadata).
+  * `R9`: profile data (username, bio, reputation metadata).
   * `Token(0)`: includes reputation token id and available amount (and optionally extra tokens/erg locked by this profile contract box).
 
-* **TOPIC** (a discussion attached to an object in the ecosystem)
+* **DISCUSSION** (`forum-discussion`: a comment on a discussion attached to an object in the ecosystem)
 
   * `R5`: `topic_identifier` (example: fundraising campaign id, game id, project id — any opaque identifier chosen by the app).
-  * `R6`: `true` (locked — immutable discussion box).
+  * `R6`: `(true, false)` (locked — immutable box).
   * `R8`: `Boolean` (opinion flag — true/false; semantic meaning is app-defined, e.g. positive/negative).
-  * `R9`: message payload (the text or small binary data describing the topic).
+  * `R9`: the text of the comment.
 
-* **REPLY**
+* **COMMENT** (`forum-comment`: a reply)
 
   * `R5`: `parent_box_id` (the Ergo `box_id` of the comment/topic being replied to). Replies reference the *box id* of the parent.
-  * `R6`: `true` (locked — immutable reply box).
+  * `R6`: `(true, false)` (locked — immutable reply box).
   * `R8`: `Boolean` (opinion flag — optional app semantics).
-  * `R9`: reply content (message text, or encoded payload).
+  * `R9`: reply content (message text).
 
-* **SPAM_FLAG**
+* **SPAM_FLAG** (`forum-spam-flag`)
 
   * `R5`: `target_box_id` (the box id of the item being flagged).
-  * `R6`: `true` (locked).
-  * `R8`: ignored (spam flags do not need opinion semantics).
-  * `R9`: typically empty.
+  * `R6`: `(true, false)` (locked).
+  * `R8`: always `true`.
+  * `R9`: empty.
 
 ---
 
 # Reputation proof (Profile) details
 
-A **profile** is a reputation proof represented on-chain by a set of boxes that: (1) include the same reputation token id in Token(0), and (2) share the same ErgoTree (the reputation contract). This makes it easy to discover and group all boxes that represent the same profile.
+A **profile** is a reputation proof represented on-chain by a set of boxes that: (1) include the same reputation token id in Token(0), and (2) share the same ErgoTree (the reputation proof contract of the `reputation-system` library). This makes it easy to discover and group all boxes that represent the same profile.
 
 Register roles important for profiles:
 
@@ -88,21 +97,21 @@ Although each user action produces an immutable on-chain box, **rendering, threa
 
 ## Thread reconstruction
 
-* The client scans forum-related boxes with the forum reputation ErgoTree and groups them by type (R4).
-* Topics are displayed by `topic_identifier` (R5 for TOPIC boxes).
+* The client scans forum-related boxes with the forum reputation ErgoTree and groups them by type (R4: the digest of the formal).
+* Discussions are displayed by `topic_identifier` (R5 for DISCUSSION boxes).
 * Replies are linked to their parent via `R5` which contains the `parent_box_id`. Recursively linking replies creates threaded conversations.
 * Spam flags are boxes whose `R5` matches a targeted `box_id`. The client tallies spam flags per box.
 
 ## Spam filtering policy
 
-* The application can hide any box (TOPIC or REPLY) that receives **N** or more `SPAM_FLAG` boxes. `N` is a configurable application parameter. The UI should always allow users to disable the filter and view all content.
+* The application can hide any box (DISCUSSION or COMMENT) that receives **N** or more `SPAM_FLAG` boxes. `N` is a configurable application parameter. The UI should always allow users to disable the filter and view all content.
 * Spam flags are immutable on-chain boxes — they cannot be revoked (they can be countered by additional flags or by contextual moderation off-chain).
 
 ## Reputation-based filtering and weighting
 
 * The client reads profile boxes and associated locked funds/tokens (Token(0) amounts) to compute a reputation score.
 * Filtering options can include: only show content posted by profiles with at least X locked erg/tokens, or boost messages from high-reputation profiles.
-* Because profiles are updatable (R6=false), the UI must handle profile creation, edits, and new reputation boxes gracefully.
+* Because profiles are updatable (R6 = (false, false)), the UI must handle profile creation, edits, and new reputation boxes gracefully.
 
 ## Moderation & UX
 

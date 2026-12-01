@@ -13,7 +13,7 @@ import {
 export async function generate_reputation_proof(
     token_amount: number,
     total_supply: number,
-    type_nft_id: string,
+    type_id: string,
     object_pointer: string | undefined,
     polarization: boolean,
     content: object | string | null,
@@ -24,7 +24,7 @@ export async function generate_reputation_proof(
     console.log("Generating reputation proof (via library) with parameters:", {
         token_amount,
         total_supply,
-        type_nft_id,
+        type_id,
         object_pointer,
         polarization,
         content,
@@ -39,7 +39,7 @@ export async function generate_reputation_proof(
         return await create_profile(
             explorerUri,
             total_supply,
-            type_nft_id,
+            type_id,
             content
         );
     } else {
@@ -47,7 +47,7 @@ export async function generate_reputation_proof(
         return await create_opinion(
             explorerUri,
             token_amount,
-            type_nft_id,
+            type_id,
             object_pointer,
             polarization,
             content,

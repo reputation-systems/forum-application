@@ -1,5 +1,6 @@
 import { writable } from 'svelte/store';
-import { type ReputationProof, type TypeNFT } from './object';
+import { type ReputationProof, type OpinionType } from './object';
+import { forumTypes } from './types';
 
 export const address = writable<string | null>(null);
 export const network = writable<string | null>(null);
@@ -10,7 +11,7 @@ export const balance = writable<number | null>(null);
 export const compute_deep_level = writable<number>(5);
 export const searchStore = writable<string | null>(null);
 export const data_store = writable<any | null>(null);
-export const types = writable<Map<string, TypeNFT>>(new Map());
+export const types = writable<Map<string, OpinionType>>(forumTypes());
 
 // Main store for holding fetched reputation proofs, keyed by token ID.
 export const proofs = writable<Map<string, ReputationProof>>(new Map());

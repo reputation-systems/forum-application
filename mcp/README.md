@@ -8,7 +8,7 @@ MCP-aware client (Claude, IDEs, agents) can **read** the comment/thread graph an
 ## DRY: reads come from the app's own `src/`, not a hand-port
 
 The forum read logic — recursive `fetchComments`, `fetchCommentsByProfile`, the
-spam-flag count `fetchSpan`, the reply-tree `getScore`, and the Type NFT ids —
+spam-flag count `fetchSpan`, the reply-tree `getScore`, and the type ids (digests of the formals) —
 lives **once**, in `src/lib/ergo/{commentFetch,commentObject,envs,utils}.ts`, the
 exact code the web app runs. `mcp/build.mjs` runs esbuild over `mcp/_entry.mjs`
 (which re-exports those `src` symbols) and emits one Node-loadable ESM module:
@@ -43,7 +43,7 @@ is what an agent/REST consumer wants — not browser HTML.
 - `_generated/lib.bundle.mjs` — the committed bundle.
 - `core.mjs` — **thin** adapter: re-exports the bundle's forum reads + constants,
   points the bundled `explorer_uri`/`SPAM_LIMIT` stores at the configured env, and
-  adds a few generic `reputation-system/node` passthroughs (type-NFT list, profile
+  adds a few generic `reputation-system/node` passthroughs (type list, profile
   list, raw box search, block timestamp) — exposing the library, not duplicating it.
 - `lib.mjs` — signer factory (`FORUM_SIGNER_MODE=seed|unsigned`), profile-box
   resolution, result normalization.

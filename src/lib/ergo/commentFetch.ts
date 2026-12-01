@@ -2,15 +2,17 @@ import { ErgoAddress, Network, SByte, SColl } from '@fleet-sdk/core';
 import { get } from 'svelte/store';
 import { type Comment } from './commentObject';
 import { hexToBytes, hexToUtf8, serializedToRendered } from './utils';
-import { COMMENT_TYPE_NFT_ID, DISCUSSION_TYPE_NFT_ID, explorer_uri, SPAM_FLAG_NFT_ID, SPAM_LIMIT } from './envs';
-import { type TypeNFT, type ReputationProof, type RPBox } from './object';
+import { COMMENT_TYPE_ID, DISCUSSION_TYPE_ID, explorer_uri, SPAM_FLAG_TYPE_ID, SPAM_LIMIT } from './envs';
+import { forumTypes } from './types';
+import { type ReputationProof } from './object';
 import { reputation_proof, user_profiles } from './store';
 import { marked } from 'marked';
 import DOMPurify from "dompurify";
 import {
   getTimestampFromBlockId,
   searchBoxes,
-  fetchAllUserProfiles
+  fetchAllUserProfiles,
+  parseR6
 } from "reputation-system";
 
 // Minimal definition of the Explorer API response for a box
@@ -34,6 +36,15 @@ interface ApiBox {
 // Constants
 const LIMIT_PER_PAGE = 100;
 
+// In mode id, R9 holds the digest of the text, and the forum has no store of texts to get it from.
+// The comments of the forum are published in mode inline (see commentStore.ts), so this is for the
+// boxes of other applications. The other registers of the box still count.
+const TEXT_BY_DIGEST = "[The text of this comment is stored by its digest and is not available here]";
+
+function isContentById(box: ApiBox): boolean {
+  return parseR6(box.additionalRegisters.R6?.serializedValue)?.id === true;
+}
+
 // Interface for search body
 interface SearchBody {
   registers: { [key: string]: string };
@@ -50,9 +61,9 @@ export async function fetchSpan(comment_id: string): Promise<number> {
     const boxesGenerator = searchBoxes(
       get(explorer_uri),
       undefined,
-      SPAM_FLAG_NFT_ID,
+      SPAM_FLAG_TYPE_ID,
       comment_id,
-      true // is_locked
+      true // is_locked: the first Boolean of R6 (the library filters it on the client)
     );
 
     for await (const boxes of boxesGenerator) {
@@ -83,7 +94,7 @@ export async function fetchComments(discussion: string, reply: boolean = false):
     const boxesGenerator = searchBoxes(
       get(explorer_uri),
       undefined,
-      reply ? COMMENT_TYPE_NFT_ID : DISCUSSION_TYPE_NFT_ID,
+      reply ? COMMENT_TYPE_ID : DISCUSSION_TYPE_ID,
       discussion
     );
 
@@ -97,7 +108,9 @@ export async function fetchComments(discussion: string, reply: boolean = false):
         let textContent: string = "[Unreadable content]";
         try {
           const rawValue = box.additionalRegisters.R9?.renderedValue;
-          if (rawValue) {
+          if (isContentById(box)) {
+            textContent = TEXT_BY_DIGEST;
+          } else if (rawValue) {
             textContent = hexToUtf8(rawValue) ?? "[Empty content]";
           }
         } catch (e) {
@@ -148,7 +161,7 @@ export async function fetchCommentsByProfile(profileTokenId: string): Promise<Co
     const boxesGenerator = searchBoxes(
       get(explorer_uri),
       profileTokenId,
-      COMMENT_TYPE_NFT_ID
+      COMMENT_TYPE_ID
     );
 
     for await (const boxes of boxesGenerator) {
@@ -167,7 +180,9 @@ export async function fetchCommentsByProfile(profileTokenId: string): Promise<Co
         let textContent: string = "";
         try {
           const rawValue = box.additionalRegisters.R9?.renderedValue;
-          if (rawValue) {
+          if (isContentById(box)) {
+            textContent = TEXT_BY_DIGEST;
+          } else if (rawValue) {
             textContent = hexToUtf8(rawValue) ?? "";
           }
         } catch (e) {
@@ -231,15 +246,14 @@ export async function fetchProfile(ergo: any): Promise<ReputationProof | null> {
     }
 
     // fetchAllUserProfiles(explorerUri, is_self_defined, types, availableTypes)
-    // Pass an empty array for `types` to accept ANY profile-type NFT id
-    // (PROFILE, JUDGE, etc.). Profile *creation* is still pinned to
-    // PROFILE_TYPE_NFT_ID — see commentStore.ts:createProfileBox. This
-    // mirrors the source-application pattern (fix/accept-any-profile-type).
+    // Pass an empty array for `types` to accept a reserve box of ANY type id (R4).
+    // Profile *creation* is still pinned to PROFILE_TYPE_ID (reputation-profile) — see
+    // commentStore.ts:createProfileBox. This mirrors the source-application pattern.
     const profiles = await fetchAllUserProfiles(
       get(explorer_uri),
       true, // is_self_defined
       [],
-      new Map()
+      forumTypes()
     );
 
     user_profiles.set(profiles);

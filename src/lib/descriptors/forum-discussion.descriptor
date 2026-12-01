@@ -1,0 +1,24 @@
+tags: forum-discussion, forum comment, discussion comment
+
+A comment on a discussion of the forum application. The object is the id of the
+discussion: the bytes of the id of the topic that people talk about. For a topic with an id
+in base 16, they are the bytes of that id. The weight of the box is the part of the
+reputation of the author that the author puts behind the comment.
+
+A positive opinion says that the author agrees with the topic, and a negative opinion says
+that the author does not. The text of the comment is the content. A reader shows the text as
+Markdown, and it cleans the text before it shows it.
+
+A comment on another comment is a forum-comment. A report of spam is a forum-spam-flag.
+
+On a ledger whose protocol can lock a box, the box is locked: the author cannot change the
+comment after it publishes it.
+
+=== formal
+about=a comment on a discussion: positive, the author agrees with the topic; negative, the author does not
+class=opinion-type
+content=the UTF-8 bytes of the text of the comment, in Markdown; if the text does not fit in a box, the protocol of the ledger gives how the box holds it
+ledger=on a ledger whose protocol can lock a box, the box is locked
+name=forum-discussion
+object=the bytes of the id of the discussion: the bytes of its base 16 id if it is in base 16, or else the UTF-8 bytes of its text
+reader=a reader shows the text as Markdown and cleans it before it shows it; a reader counts the spam flags of the box to decide if it shows the comment

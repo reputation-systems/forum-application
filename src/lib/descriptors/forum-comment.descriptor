@@ -1,0 +1,21 @@
+tags: forum-comment, forum reply, comment reply
+
+A reply to a comment of the forum application. The object is the id of the box of the
+comment that the author answers: the 32 bytes of the id of that box. The comment can be a
+forum-discussion or another forum-comment, so replies make a tree.
+
+A positive opinion says that the author agrees with the comment, and a negative opinion says
+that the author does not. The text of the reply is the content. A reader shows the text as
+Markdown, and it cleans the text before it shows it.
+
+On a ledger whose protocol can lock a box, the box is locked: the author cannot change the
+reply after it publishes it.
+
+=== formal
+about=a reply to a comment: positive, the author agrees with the comment; negative, the author does not
+class=opinion-type
+content=the UTF-8 bytes of the text of the reply, in Markdown; if the text does not fit in a box, the protocol of the ledger gives how the box holds it
+ledger=on a ledger whose protocol can lock a box, the box is locked
+name=forum-comment
+object=the 32 bytes of the id of the box of the comment that the reply answers
+reader=a reader shows the text as Markdown and cleans it before it shows it; a reader counts the spam flags of the box to decide if it shows the reply

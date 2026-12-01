@@ -1,0 +1,22 @@
+tags: forum-spam-flag, spam flag, spam report
+
+A report that a comment of the forum application is spam. The object is the id of the box of
+the comment: the 32 bytes of the id of that box. The content is empty.
+
+A reader counts the spam flags of a comment. It decides how many flags make it hide the
+comment. The weight of the box and the reputation of the author can help it to decide. The
+opinion is always positive: it says that the comment is spam. A person who does not agree
+with a flag does not publish a flag of another kind. That person does not use it.
+
+On a ledger whose protocol can lock a box, the box is locked: the author cannot take the
+flag back after it publishes it.
+
+=== formal
+about=a report that a comment is spam
+class=opinion-type
+content=empty
+ledger=on a ledger whose protocol can lock a box, the box is locked
+name=forum-spam-flag
+object=the 32 bytes of the id of the box of the comment that the author reports
+positive=always true
+reader=a reader counts the flags of a comment and decides how many of them make it hide the comment

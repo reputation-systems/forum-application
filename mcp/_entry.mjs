@@ -9,7 +9,7 @@
  * kept external).
  *
  * The point: the forum read business logic (recursive comment fetch, the
- * spam-flag count, the reply-tree scoring, the Type NFT ids) lives ONCE, in
+ * spam-flag count, the reply-tree scoring, the type ids) lives ONCE, in
  * `src/`. Nothing here is a re-implementation — every symbol below is the real
  * `src` function/constant, the exact code the web app runs.
  */
@@ -26,17 +26,20 @@ export {
 // Pure reply-tree scoring + the Comment shape — src/lib/ergo/commentObject.ts.
 export { getScore } from '../src/lib/ergo/commentObject.ts';
 
-// Type NFT ids, default supply, and the explorer/spam persisted stores —
+// Type ids (digests of the formals), default supply, and the explorer/spam persisted stores —
 // src/lib/ergo/envs.ts.
 export {
-  PROFILE_TYPE_NFT_ID,
-  DISCUSSION_TYPE_NFT_ID,
-  COMMENT_TYPE_NFT_ID,
-  SPAM_FLAG_NFT_ID,
+  PROFILE_TYPE_ID,
+  DISCUSSION_TYPE_ID,
+  COMMENT_TYPE_ID,
+  SPAM_FLAG_TYPE_ID,
   PROFILE_TOTAL_SUPPLY,
   explorer_uri,
   SPAM_LIMIT
 } from '../src/lib/ergo/envs.ts';
+
+// The opinion types of the forum (descriptors in src/lib/descriptors) — src/lib/ergo/types.ts.
+export { FORUM_TYPES, forumTypes } from '../src/lib/ergo/types.ts';
 
 // Byte/hex helper — src/lib/ergo/utils.ts.
 export { hexToUtf8 } from '../src/lib/ergo/utils.ts';

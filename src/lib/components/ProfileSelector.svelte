@@ -16,7 +16,7 @@
     function profileTypeLabel(profile: ReputationProof): string {
         if (!profile.types || profile.types.length === 0) return "Proof";
         return profile.types
-            .map((t) => t.typeName)
+            .map((t) => t.name)
             .filter(Boolean)
             .join(", ") || "Proof";
     }

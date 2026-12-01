@@ -17,16 +17,16 @@ import {
 
 import {
   EXPLORER_API,
-  PROFILE_TYPE_NFT_ID,
-  DISCUSSION_TYPE_NFT_ID,
-  COMMENT_TYPE_NFT_ID,
-  SPAM_FLAG_NFT_ID,
+  PROFILE_TYPE_ID,
+  DISCUSSION_TYPE_ID,
+  COMMENT_TYPE_ID,
+  SPAM_FLAG_TYPE_ID,
   PROFILE_TOTAL_SUPPLY,
   fetchComments,
   fetchCommentsByProfile,
   fetchSpamCount,
   scoreTopic,
-  getTypeNfts,
+  getTypes,
   listProfiles,
   searchBoxesRaw,
   getBlockTimestamp
@@ -40,12 +40,12 @@ export const TOOLS = [
   // ----- Reads (no wallet needed) -----
   {
     name: 'get_contract_info',
-    description: 'Return the forum Type NFT ids (profile/discussion/comment/spam-flag), the default profile supply, and the configured Ergo explorer.',
+    description: 'Return the forum type ids (profile/discussion/comment/spam-flag): each id is the digest of the formal of the type (R4), the default profile supply, and the configured Ergo explorer.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
   },
   {
-    name: 'get_type_nfts',
-    description: 'Fetch every Type NFT definition registered under the digital-public-good contract.',
+    name: 'get_types',
+    description: 'List the opinion types that the forum knows: the ones of the library and its own. The id of a type is the digest of its formal (R4). A type needs no deployment.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
   },
   {
@@ -93,11 +93,11 @@ export const TOOLS = [
   },
   {
     name: 'list_profiles',
-    description: 'List reputation profiles (global view). Optionally filter by Type NFT ids and self-defined flag.',
+    description: 'List reputation profiles (global view). Optionally filter by type ids and self-defined flag.',
     inputSchema: {
       type: 'object',
       properties: {
-        types: { type: 'array', items: { type: 'string' }, description: 'Optional Type NFT ids to filter by.' },
+        types: { type: 'array', items: { type: 'string' }, description: 'Optional type ids (R4) to filter by.' },
         isSelfDefined: { type: 'boolean', description: 'Only self-defined (SELF) profiles. Default true.' },
         limit: { type: 'number', description: 'Max profiles (default 50).' },
         offset: { type: 'number', description: 'Pagination offset (default 0).' }
@@ -107,14 +107,14 @@ export const TOOLS = [
   },
   {
     name: 'search_boxes',
-    description: 'Raw reputation-proof box search over any combination of reputation token id, Type NFT id, object pointer, lock/polarization flags, owner address, or content.',
+    description: 'Raw reputation-proof box search over any combination of reputation token id, type id, object pointer, lock/polarization flags, owner address, or content.',
     inputSchema: {
       type: 'object',
       properties: {
         tokenId: { type: 'string', description: 'Reputation token id (asset filter).' },
-        typeNftId: { type: 'string', description: 'Type NFT id (R4).' },
+        typeId: { type: 'string', description: 'Type id: the digest of the formal of the type (R4).' },
         objectPointer: { type: 'string', description: 'Object pointer (R5).' },
-        isLocked: { type: 'boolean', description: 'Lock flag (R6).' },
+        isLocked: { type: 'boolean', description: 'First Boolean of R6. The explorer cannot filter it, so the library filters the results.' },
         polarization: { type: 'boolean', description: 'Polarization flag (R8).' },
         content: { type: 'string', description: 'Content substring/JSON to match (R9).' },
         ownerAddress: { type: 'string', description: 'Owner P2PK address (base58, matched on R7).' },
@@ -144,7 +144,7 @@ export const TOOLS = [
       properties: {
         content: { description: 'Profile content (string or JSON object). Default {"name":"Anon"}.' },
         totalSupply: { type: 'number', description: `Total reputation tokens to mint (default ${PROFILE_TOTAL_SUPPLY}).` },
-        typeNftId: { type: 'string', description: `Type NFT id for the profile (default the profile type ${PROFILE_TYPE_NFT_ID}).` },
+        typeId: { type: 'string', description: `Type id for the reserve box (default the profile type ${PROFILE_TYPE_ID}).` },
         sacrificedErg: { type: 'string', description: 'Optional extra ERG (nanoErg, as string) to lock into the profile box.' }
       },
       additionalProperties: false
@@ -199,11 +199,11 @@ export const TOOLS = [
   },
   {
     name: 'create_opinion',
-    description: 'Low-level: create a reputation opinion against any Type NFT, spending from a profile box. The generic primitive behind post_comment/reply_to_comment/flag_spam. Signing per FORUM_SIGNER_MODE.',
+    description: 'Low-level: create a reputation opinion of any type (R4 = digest of its formal), spending from a profile box. The generic primitive behind post_comment/reply_to_comment/flag_spam. Signing per FORUM_SIGNER_MODE.',
     inputSchema: {
       type: 'object',
       properties: {
-        typeNftId: { type: 'string', description: 'Type NFT id (category) for the opinion.' },
+        typeId: { type: 'string', description: 'Type id of the opinion: the digest of its formal (see get_types).' },
         objectPointer: { type: 'string', description: 'The object the opinion points at (box id, topic id, or URI).' },
         polarization: { type: 'boolean', description: 'Positive (true) or negative (false).' },
         content: { description: 'Opinion content (string or JSON object).' },
@@ -211,7 +211,7 @@ export const TOOLS = [
         isLocked: { type: 'boolean', description: 'Lock the opinion box (default true).' },
         tokenAmount: { type: 'number', description: 'Reputation tokens to allocate (default 1).' }
       },
-      required: ['typeNftId', 'polarization'],
+      required: ['typeId', 'polarization'],
       additionalProperties: false
     }
   }
@@ -219,11 +219,11 @@ export const TOOLS = [
 
 // ── Handlers (transport-agnostic) ───────────────────────────────────────────
 
-async function opinion({ typeNftId, objectPointer = '', polarization, content = null, mainBoxId, isLocked = true, tokenAmount = 1 }) {
+async function opinion({ typeId, objectPointer = '', polarization, content = null, mainBoxId, isLocked = true, tokenAmount = 1 }) {
   const signer = makeSigner();
   const main_box = await resolveMainBox(signer, mainBoxId, EXPLORER_API);
   const result = await create_opinion_with_signer(
-    signer, EXPLORER_API, tokenAmount, typeNftId, objectPointer, polarization, content, isLocked, main_box
+    signer, EXPLORER_API, tokenAmount, typeId, objectPointer, polarization, content, isLocked, main_box
   );
   return describeResult(result);
 }
@@ -232,13 +232,13 @@ export const HANDLERS = {
   // Reads
   get_contract_info: async () => ({
     explorerUri: EXPLORER_API,
-    profileTypeNftId: PROFILE_TYPE_NFT_ID,
-    discussionTypeNftId: DISCUSSION_TYPE_NFT_ID,
-    commentTypeNftId: COMMENT_TYPE_NFT_ID,
-    spamFlagTypeNftId: SPAM_FLAG_NFT_ID,
+    profileTypeId: PROFILE_TYPE_ID,
+    discussionTypeId: DISCUSSION_TYPE_ID,
+    commentTypeId: COMMENT_TYPE_ID,
+    spamFlagTypeId: SPAM_FLAG_TYPE_ID,
     profileTotalSupply: PROFILE_TOTAL_SUPPLY
   }),
-  get_type_nfts: async () => getTypeNfts(EXPLORER_API),
+  get_types: async () => getTypes(),
   fetch_comments: async ({ topicId, reply = false }) => fetchComments(topicId, reply, EXPLORER_API),
   fetch_comments_by_profile: async ({ profileTokenId }) => fetchCommentsByProfile(profileTokenId, EXPLORER_API),
   fetch_spam_count: async ({ commentId }) => ({ commentId, spamFlags: await fetchSpamCount(commentId, EXPLORER_API) }),
@@ -248,24 +248,24 @@ export const HANDLERS = {
   get_block_timestamp: async ({ blockId }) => getBlockTimestamp(blockId, EXPLORER_API),
 
   // Writes
-  create_profile: async ({ content = null, totalSupply, typeNftId, sacrificedErg } = {}) => {
+  create_profile: async ({ content = null, totalSupply, typeId, sacrificedErg } = {}) => {
     const signer = makeSigner();
     const result = await create_profile_with_signer(
       signer,
       EXPLORER_API,
       totalSupply ?? PROFILE_TOTAL_SUPPLY,
-      typeNftId ?? PROFILE_TYPE_NFT_ID,
+      typeId ?? PROFILE_TYPE_ID,
       content ?? { name: 'Anon' },
       sacrificedErg ? BigInt(sacrificedErg) : 0n
     );
     return describeResult(result);
   },
   post_comment: async ({ topicId, text, sentiment = true, mainBoxId, isLocked = true, tokenAmount = 1 }) =>
-    opinion({ typeNftId: DISCUSSION_TYPE_NFT_ID, objectPointer: topicId, polarization: sentiment, content: text, mainBoxId, isLocked, tokenAmount }),
+    opinion({ typeId: DISCUSSION_TYPE_ID, objectPointer: topicId, polarization: sentiment, content: text, mainBoxId, isLocked, tokenAmount }),
   reply_to_comment: async ({ parentCommentId, text, sentiment = true, mainBoxId, isLocked = true, tokenAmount = 1 }) =>
-    opinion({ typeNftId: COMMENT_TYPE_NFT_ID, objectPointer: parentCommentId, polarization: sentiment, content: text, mainBoxId, isLocked, tokenAmount }),
+    opinion({ typeId: COMMENT_TYPE_ID, objectPointer: parentCommentId, polarization: sentiment, content: text, mainBoxId, isLocked, tokenAmount }),
   flag_spam: async ({ targetCommentId, mainBoxId }) =>
-    opinion({ typeNftId: SPAM_FLAG_NFT_ID, objectPointer: targetCommentId, polarization: true, content: null, mainBoxId, isLocked: true, tokenAmount: 1 }),
+    opinion({ typeId: SPAM_FLAG_TYPE_ID, objectPointer: targetCommentId, polarization: true, content: null, mainBoxId, isLocked: true, tokenAmount: 1 }),
   create_opinion: async (args) => opinion(args)
 };
 
@@ -275,7 +275,7 @@ export const HANDLERS = {
 
 export const REST_ROUTES = [
   { method: 'GET', path: '/api/contract-info', handler: 'get_contract_info', arg: () => ({}) },
-  { method: 'GET', path: '/api/type-nfts', handler: 'get_type_nfts', arg: () => ({}) },
+  { method: 'GET', path: '/api/types', handler: 'get_types', arg: () => ({}) },
   { method: 'GET', path: '/api/comments', handler: 'fetch_comments', arg: ({ q }) => ({ topicId: q.topicId, reply: q.reply === 'true' }) },
   { method: 'GET', path: '/api/profiles', handler: 'list_profiles', arg: ({ q }) => ({
       types: q.types ? q.types.split(',').filter(Boolean) : [],
@@ -287,7 +287,7 @@ export const REST_ROUTES = [
   { method: 'GET', path: '/api/comments/:commentId/spam', handler: 'fetch_spam_count', arg: ({ p }) => ({ commentId: p.commentId }) },
   { method: 'GET', path: '/api/topics/:topicId/score', handler: 'score_topic', arg: ({ p }) => ({ topicId: p.topicId }) },
   { method: 'GET', path: '/api/boxes', handler: 'search_boxes', arg: ({ q }) => ({
-      tokenId: q.tokenId, typeNftId: q.typeNftId, objectPointer: q.objectPointer,
+      tokenId: q.tokenId, typeId: q.typeId, objectPointer: q.objectPointer,
       isLocked: q.isLocked === undefined ? undefined : q.isLocked === 'true',
       polarization: q.polarization === undefined ? undefined : q.polarization === 'true',
       content: q.content, ownerAddress: q.ownerAddress,

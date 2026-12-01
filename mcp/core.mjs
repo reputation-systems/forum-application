@@ -3,7 +3,7 @@
  *
  * There is NO re-implementation here (the old hand-ported core.mjs/envs.mjs are
  * gone). The forum read layer (recursive `fetchComments`, `fetchCommentsByProfile`,
- * the spam-flag count `fetchSpan`, the reply-tree `getScore`, the Type NFT ids)
+ * the spam-flag count `fetchSpan`, the reply-tree `getScore`, the type ids)
  * lives ONCE in `src/lib/ergo/*` and is compiled to a single Node-loadable ESM
  * module — `_generated/lib.bundle.mjs` — by `mcp/build.mjs` (`npm run build:mcp`).
  * This file only:
@@ -12,7 +12,7 @@
  *   2. points the bundle's `explorer_uri` / `SPAM_LIMIT` persisted stores at the
  *      configured endpoint (the src reads call `get(explorer_uri)` internally,
  *      so there is no explorerUri argument to thread through), and
- *   3. exposes a few GENERIC reputation-library passthroughs (type-NFT list,
+ *   3. exposes a few GENERIC reputation-library passthroughs (type list,
  *      profile list, raw box search, block timestamp) directly over
  *      `reputation-system/node` — the SAME package the bundle + writes use. These
  *      are not forum logic, just a thin surface over the shared dependency.
@@ -24,7 +24,6 @@ import * as lib from './_generated/lib.bundle.mjs';
 import {
   searchBoxes,
   getTimestampFromBlockId,
-  fetchTypeNfts,
   fetchAllProfiles
 } from 'reputation-system/node';
 
@@ -40,11 +39,13 @@ if (process.env.FORUM_SPAM_LIMIT !== undefined) {
   lib.SPAM_LIMIT.set(String(process.env.FORUM_SPAM_LIMIT));
 }
 
-// ── Type NFT ids + supply (verbatim, src/lib/ergo/envs.ts via the bundle) ────
-export const PROFILE_TYPE_NFT_ID = lib.PROFILE_TYPE_NFT_ID;
-export const DISCUSSION_TYPE_NFT_ID = lib.DISCUSSION_TYPE_NFT_ID;
-export const COMMENT_TYPE_NFT_ID = lib.COMMENT_TYPE_NFT_ID;
-export const SPAM_FLAG_NFT_ID = lib.SPAM_FLAG_NFT_ID;
+// ── Type ids (digests of the formals) + supply (verbatim, src/lib/ergo/envs.ts via the bundle) ──
+export const PROFILE_TYPE_ID = lib.PROFILE_TYPE_ID;
+export const DISCUSSION_TYPE_ID = lib.DISCUSSION_TYPE_ID;
+export const COMMENT_TYPE_ID = lib.COMMENT_TYPE_ID;
+export const SPAM_FLAG_TYPE_ID = lib.SPAM_FLAG_TYPE_ID;
+// The types that the forum knows: the ones of the library and its own (src/lib/ergo/types.ts).
+export const forumTypes = lib.forumTypes;
 export const PROFILE_TOTAL_SUPPLY = lib.PROFILE_TOTAL_SUPPLY;
 
 // ── Pure scoring helper (verbatim, src/lib/ergo/commentObject.ts) ────────────
@@ -73,21 +74,21 @@ export async function scoreTopic(topicId) {
 // Thin adapters over `reputation-system/node` — exposing the underlying library,
 // not duplicating its logic. explorerUri defaults to the configured endpoint.
 
-/** Every Type NFT definition registered under the digital-public-good contract. */
-export async function getTypeNfts(explorerUri = EXPLORER_API) {
-  const map = await fetchTypeNfts(explorerUri);
-  return Array.from(map.values());
+/** The opinion types that the forum knows. The id of a type is the digest of its formal (R4). */
+export async function getTypes() {
+  return Array.from(lib.forumTypes().values()).map(({ id, name, description, tags, isRepProof }) => ({
+    id, name, description, tags, isRepProof
+  }));
 }
 
 /**
  * Reputation profiles (global, keyless view). The web app's `fetchProfile` is
  * scoped to the connected wallet via the dApp connector; in a Node/HTTP context
  * there is no connector, so this exposes the global profile list (optionally
- * filtered by Type NFT ids) via the library's `fetchAllProfiles`.
+ * filtered by type ids) via the library's `fetchAllProfiles`.
  */
 export async function listProfiles({ types = [], isSelfDefined = true, limit = 50, offset = 0 } = {}, explorerUri = EXPLORER_API) {
-  const availableTypes = await fetchTypeNfts(explorerUri);
-  return fetchAllProfiles(explorerUri, isSelfDefined, types, availableTypes, limit, offset);
+  return fetchAllProfiles(explorerUri, isSelfDefined, types, lib.forumTypes(), limit, offset);
 }
 
 /**
@@ -95,12 +96,12 @@ export async function listProfiles({ types = [], isSelfDefined = true, limit = 5
  * combination of filters. `ownerAddress` is a base58 P2PK address (matched on R7).
  */
 export async function searchBoxesRaw(
-  { tokenId, typeNftId, objectPointer, isLocked, polarization, content, ownerAddress, limit = 100, offset = 0 } = {},
+  { tokenId, typeId, objectPointer, isLocked, polarization, content, ownerAddress, limit = 100, offset = 0 } = {},
   explorerUri = EXPLORER_API
 ) {
   const all = [];
   for await (const batch of searchBoxes(
-    explorerUri, tokenId, typeNftId, objectPointer, isLocked, polarization, content, ownerAddress, limit, offset
+    explorerUri, tokenId, typeId, objectPointer, isLocked, polarization, content, ownerAddress, limit, offset
   )) {
     all.push(...batch);
   }

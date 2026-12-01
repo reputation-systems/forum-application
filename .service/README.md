@@ -30,23 +30,23 @@ Reads (GET):
 
 - `GET /health`
 - `GET /api/contract-info`
-- `GET /api/type-nfts`
+- `GET /api/types`
 - `GET /api/comments?topicId=<id>&reply=<bool>`
 - `GET /api/profiles?types=a,b&isSelfDefined=true&limit=50&offset=0`
 - `GET /api/profiles/:profileTokenId/comments`
 - `GET /api/comments/:commentId/spam`
 - `GET /api/topics/:topicId/score`
-- `GET /api/boxes?typeNftId=&objectPointer=&tokenId=&ownerAddress=&isLocked=&polarization=&content=&limit=&offset=`
+- `GET /api/boxes?typeId=&objectPointer=&tokenId=&ownerAddress=&isLocked=&polarization=&content=&limit=&offset=`
 - `GET /api/blocks/:blockId/timestamp`
 
 Writes (POST, JSON body — return `{submitted,txId}` in seed mode or
 `{submitted:false,unsignedTransaction}` in unsigned mode):
 
-- `POST /api/profile`      `{ content?, totalSupply?, typeNftId?, sacrificedErg? }`
+- `POST /api/profile`      `{ content?, totalSupply?, typeId?, sacrificedErg? }`
 - `POST /api/comments`     `{ topicId, text, sentiment?, mainBoxId?, isLocked?, tokenAmount? }`
 - `POST /api/replies`      `{ parentCommentId, text, sentiment?, mainBoxId?, isLocked?, tokenAmount? }`
 - `POST /api/spam-flags`   `{ targetCommentId, mainBoxId? }`
-- `POST /api/opinions`     `{ typeNftId, objectPointer?, polarization, content?, mainBoxId?, isLocked?, tokenAmount? }`
+- `POST /api/opinions`     `{ typeId, objectPointer?, polarization, content?, mainBoxId?, isLocked?, tokenAmount? }`
 
 `mainBoxId` is the profile box to spend from; if omitted it is auto-discovered
 from the signer's address.

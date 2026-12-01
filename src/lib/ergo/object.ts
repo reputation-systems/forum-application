@@ -1,5 +1,5 @@
-import { type ReputationProof, type RPBox, type TypeNFT } from "reputation-system";
-export { type ReputationProof, type RPBox, type TypeNFT };
+import { type ReputationProof, type RPBox, type OpinionType } from "reputation-system";
+export { type ReputationProof, type RPBox, type OpinionType };
 import { get } from 'svelte/store';
 import { proofs, compute_deep_level } from "./store";
 import { stringToRendered } from "./utils";
@@ -38,7 +38,7 @@ function internal_compute(
     target_object_pointer: string,
     deep_level: number
 ): number {
-    console.log(`Compute (deep_level: ${deep_level}) on proof: ${proof.types[0]?.typeName} (${proof.token_id})`);
+    console.log(`Compute (deep_level: ${deep_level}) on proof: ${proof.types[0]?.name} (${proof.token_id})`);
 
     return proof.current_boxes.reduce((total, box) => {
         if (proof.total_amount === 0) return total; // Avoid division by zero
@@ -56,7 +56,7 @@ function computeBoxReputation(
     target_object_pointer: string,
     deep_level: number
 ): number {
-    if (parent_proof.types[0]?.typeName.includes("Proof-by-Token")) {
+    if (parent_proof.types[0]?.name.includes("Proof-by-Token")) {
         const pointed_token_id = box.object_pointer;
         if (pointed_token_id === parent_proof.token_id) return 0.00;
 
