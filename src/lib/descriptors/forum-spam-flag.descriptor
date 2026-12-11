@@ -8,14 +8,14 @@ comment. The weight of the box and the reputation of the author can help it to d
 opinion is always positive: it says that the comment is spam. A person who does not agree
 with a flag does not publish a flag of another kind. That person does not use it.
 
-On a ledger whose protocol can lock a box, the box is locked: the author cannot take the
-flag back after it publishes it.
+The type does not depend on a ledger. The forum application publishes these boxes locked on a
+ledger whose protocol can lock a box, so the author cannot take the flag back after it
+publishes it. The publisher chooses the lock for each box. It is not a part of the type.
 
 === formal
 about=a report that a comment is spam
 class=opinion-type
 content=empty
-ledger=on a ledger whose protocol can lock a box, the box is locked
 name=forum-spam-flag
 object=the 32 bytes of the id of the box of the comment that the author reports
 positive=always true
