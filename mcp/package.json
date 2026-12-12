@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "reputation-system": "github:reputation-systems/reputation-system"
+    "reputation-system": "github:reputation-systems/reputation-system#aadc826ae3e829ec1316e0262055b1c44ce70a1a"
   },
   "devDependencies": {
     "esbuild": "^0.18.20"
