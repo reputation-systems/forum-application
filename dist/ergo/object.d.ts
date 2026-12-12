@@ -1,5 +1,5 @@
-import { type ReputationProof, type RPBox, type TypeNFT } from "reputation-system";
-export { type ReputationProof, type RPBox, type TypeNFT };
+import { type ReputationProof, type RPBox, type OpinionType } from "reputation-system";
+export { type ReputationProof, type RPBox, type OpinionType };
 export declare function token_rendered(proof: ReputationProof): string;
 export declare enum Network {
     ErgoTestnet = "ergo-testnet",

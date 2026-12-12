@@ -198,7 +198,7 @@ onMount(async () => {
                     type="text"
                     id="topic-id-input"
                     bind:value={topic_id}
-                    placeholder="Enter Topic/Project/Discussion ID"
+                    placeholder="Topic id in base 16 (Hash.type then Hash.value)"
                     class="font-mono"
                 />
                 <Button on:click={handleLoadThreads} variant="outline"

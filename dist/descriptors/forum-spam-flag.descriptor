@@ -1,0 +1,24 @@
+tags: forum-spam-flag, spam flag, spam report
+
+A report that a comment of the forum application is spam. The object is the id of the
+comment (the concept opinion-id): a comment on a topic or a reply. The content is empty.
+
+A reader counts the reports of a comment. It decides how many reports make it hide the
+comment. The weight of the opinions and the reputation of their publishers can help it to
+decide. The opinion is always positive: it says that the comment is spam. A person who
+does not agree with a report does not publish a report of another kind. That person does
+not use it.
+
+The type does not depend on a ledger. The forum application publishes these boxes locked
+on a ledger whose protocol can lock a box, so the author cannot take the report back
+after it publishes it. The publisher selects the lock for each box: it is not a part of
+the type.
+
+=== formal
+about=a report that the comment whose id is the object is not a correct part of the discussion (spam): for example, it is an advertisement, or the forum has many copies of it
+class=0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:2fa35594ec265ba309faa3a60dd83442646a2fc9c0300650eef442fd0d6365e2
+content=empty
+name=forum-spam-flag
+object=the id (the concept 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:c7324014759a1dace8a020afef55965ba6902700dc0516e7ed6e8d29016b76c1) of the comment that the author reports: an opinion of the type 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:c74b3c3ae9275cf1978c28d1f17eef06c090e1386252124d75ab06bd30dcfaf5 or of the type 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:1c5f232d40b96a276505bce67d81fbd8695fd3df94ed6b7cb5fba09a3e2df9d6
+positive=always true
+reader=a reader counts the reports of a comment and decides how many of them make it hide the comment

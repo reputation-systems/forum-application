@@ -1,7 +1,7 @@
 <script>import { Button } from "./ui/button/index.js";
 import * as DropdownMenu from "./ui/dropdown-menu/index.js";
 import { Check, ChevronDown, IdCard } from "lucide-svelte";
-import { reputation_proof, user_profiles } from "../ergo/store";
+import { reputation_proof, user_proofs } from "../ergo/store";
 function selectProfile(profile) {
   reputation_proof.set(profile);
 }
@@ -11,7 +11,7 @@ function shortId(id) {
 function profileTypeLabel(profile) {
   if (!profile.types || profile.types.length === 0)
     return "Proof";
-  return profile.types.map((t) => t.typeName).filter(Boolean).join(", ") || "Proof";
+  return profile.types.map((t) => t.name).filter(Boolean).join(", ") || "Proof";
 }
 function ergBurned(profile) {
   const total = profile.current_boxes.reduce((sum, box) => {
@@ -23,7 +23,7 @@ function ergBurned(profile) {
 }
 </script>
 
-{#if $user_profiles.length > 1}
+{#if $user_proofs.length > 1}
     <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild let:builder>
             <Button
@@ -43,7 +43,7 @@ function ergBurned(profile) {
         <DropdownMenu.Content class="w-[320px]">
             <DropdownMenu.Label>Select a Profile / Proof</DropdownMenu.Label>
             <DropdownMenu.Separator />
-            {#each $user_profiles as profile (profile.token_id)}
+            {#each $user_proofs as profile (profile.token_id)}
                 {@const active = $reputation_proof?.token_id === profile.token_id}
                 <DropdownMenu.Item
                     on:click={() => selectProfile(profile)}

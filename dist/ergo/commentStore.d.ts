@@ -2,8 +2,14 @@ import { type Comment } from './commentObject';
 export declare function fetchThreadsAPI(projectId: string): Promise<Comment[]>;
 export declare function fetchCommentsByProfileAPI(profileId: string): Promise<Comment[]>;
 export declare function createProfileBox(): Promise<string>;
-export declare function postCommentAPI(projectId: string, text: string, sentiment: boolean): Promise<Comment>;
-export declare function replyToCommentAPI(parentCommentId: string, projectId: string, text: string, sentiment: boolean): Promise<Comment>;
+/**
+ * Posts a comment on a topic. `topicId` is the id of the topic in base 16: Hash.type then
+ * Hash.value (see `topicIdFromBytes`). The content is the object, then the text.
+ */
+export declare function postCommentAPI(topicId: string, text: string, sentiment: boolean): Promise<Comment>;
+/** Replies to a comment. `parentCommentId` is the id of the comment in base 16 (32 bytes). */
+export declare function replyToCommentAPI(parentCommentId: string, topicId: string, text: string, sentiment: boolean): Promise<Comment>;
+/** Reports a comment as spam. `targetCommentId` is the id of the comment in base 16 (32 bytes). */
 export declare function flagSpamAPI(targetCommentId: string): Promise<{
     targetCommentId: string;
 }>;

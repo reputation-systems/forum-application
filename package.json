@@ -9,7 +9,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest run",
-		"package": "svelte-package",
+		"package": "svelte-package && find dist -name '*.test.*' -delete",
 		"mcp": "node mcp/server.mjs"
 	},
 	"devDependencies": {
