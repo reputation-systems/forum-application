@@ -1,22 +1,25 @@
 import { get } from 'svelte/store';
 import { type RPBox } from '$lib/ergo/object';
 import { explorer_uri } from './envs';
+import { checkBytesContent } from './forumContent';
 import {
-    create_profile,
-    create_opinion
+    create_proof,
+    create_opinion,
+    type ObjectInput
 } from "reputation-system";
 
 /**
  * Generates or modifies a reputation proof by building and submitting a transaction.
  * This is now a wrapper around the reputation-system library.
+ * The content can be bytes (a Uint8Array): the library writes them in R9 as they are.
  */
 export async function generate_reputation_proof(
     token_amount: number,
     total_supply: number,
     type_id: string,
-    object_pointer: string | undefined,
+    object_pointer: ObjectInput | undefined,
     polarization: boolean,
-    content: object | string | null,
+    content: object | string | Uint8Array | null,
     is_locked: boolean = false,
     input_proof?: RPBox,
 ): Promise<string | null> {
@@ -35,15 +38,16 @@ export async function generate_reputation_proof(
     const explorerUri = get(explorer_uri);
 
     if (!input_proof) {
-        // Minting a new profile
-        return await create_profile(
+        // Minting a new proof
+        return await create_proof(
             explorerUri,
             total_supply,
             type_id,
-            content
+            content as object | string | null
         );
     } else {
         // Creating an opinion from an existing box
+        if (content instanceof Uint8Array) await checkBytesContent();
         return await create_opinion(
             explorerUri,
             token_amount,

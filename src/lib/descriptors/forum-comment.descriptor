@@ -1,21 +1,27 @@
 tags: forum-comment, forum reply, comment reply
 
-A reply to a comment of the forum application. The object is the id of the box of the
-comment that the author answers: the 32 bytes of the id of that box. The comment can be a
-forum-discussion or another forum-comment, so replies make a tree.
+A reply to a comment of the forum application. The object is the id of the comment that
+the author answers (the concept opinion-id): 32 bytes. The comment can be a comment on a
+topic (forum-discussion) or another reply, so replies make a tree.
 
-A positive opinion says that the author agrees with the comment, and a negative opinion says
-that the author does not. The text of the reply is the content. A reader shows the text as
-Markdown, and it cleans the text before it shows it.
+The content is the object, then the text of the reply in CommonMark. The content holds
+the object, so the id of the reply gives the comment that it answers and the text
+together. Another reply and a report of spam name the reply by this id.
 
-The type does not depend on a ledger. The forum application publishes these boxes locked on a
-ledger whose protocol can lock a box, so the author cannot change the reply after it
-publishes it. The publisher chooses the lock for each box. It is not a part of the type.
+A positive opinion says that the author agrees with the comment, and a negative opinion
+says that the author does not. A reader shows the text as CommonMark, and it does not run
+the HTML of the text. A reader counts the reports of spam of the reply to decide if it
+shows the reply.
+
+The type does not depend on a ledger. The forum application publishes these boxes locked
+on a ledger whose protocol can lock a box, so the author cannot change the reply after it
+publishes it. The publisher selects the lock for each box: it is not a part of the type.
 
 === formal
-about=a reply to a comment: positive, the author agrees with the comment; negative, the author does not
-class=opinion-type
-content=the UTF-8 bytes of the text of the reply, in Markdown
+about=a reply to the comment whose id is the object: positive, the author agrees with the comment; negative, the author does not
+class=0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:2fa35594ec265ba309faa3a60dd83442646a2fc9c0300650eef442fd0d6365e2
+content=the bytes of the object, then the bytes, in the characters of the concept 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7c49d47cd0e6c95f4ad7101fb98ef1ba156502a2e17aa5085feacc5f25df44cb, of the text of the reply, in the form of the document 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7bd88ca0fa924333392edd1f395232e922bc1b9e9a60c299498601b6218f279b, with no other byte
+id=0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:c7324014759a1dace8a020afef55965ba6902700dc0516e7ed6e8d29016b76c1
 name=forum-comment
-object=the 32 bytes of the id of the box of the comment that the reply answers
-reader=a reader shows the text as Markdown and cleans it before it shows it; a reader counts the spam flags of the box to decide if it shows the reply
+object=the id (the concept 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:c7324014759a1dace8a020afef55965ba6902700dc0516e7ed6e8d29016b76c1) of the comment that the reply answers: an opinion of the type 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:c74b3c3ae9275cf1978c28d1f17eef06c090e1386252124d75ab06bd30dcfaf5 or of this type
+reader=a reader does not use an opinion whose content does not start with the object; it shows the text in the form of the document 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7bd88ca0fa924333392edd1f395232e922bc1b9e9a60c299498601b6218f279b, and it shows the HTML blocks and the raw HTML that that document defines as text, not as HTML

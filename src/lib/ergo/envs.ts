@@ -34,6 +34,6 @@ export const web_explorer_uri_addr = createPersistedStore('web_explorer_uri_addr
 export const web_explorer_uri_tkn = createPersistedStore('web_explorer_uri_tkn', default_web_tkn);
 
 // The ids of the types are the digests of their formals (see ./types.ts and ../descriptors).
-export { PROFILE_TYPE_ID, DISCUSSION_TYPE_ID, COMMENT_TYPE_ID, SPAM_FLAG_TYPE_ID } from './types';
-export const PROFILE_TOTAL_SUPPLY = 99999999;
+export { PROOF_DESCRIPTION_TYPE_ID, DISCUSSION_TYPE_ID, COMMENT_TYPE_ID, SPAM_FLAG_TYPE_ID } from './types';
+export const PROOF_TOTAL_SUPPLY = 99999999;
 export const SPAM_LIMIT = createPersistedStore('spam_limit', "0");

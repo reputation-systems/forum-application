@@ -16,7 +16,7 @@ export const types = writable<Map<string, OpinionType>>(forumTypes());
 // Main store for holding fetched reputation proofs, keyed by token ID.
 export const proofs = writable<Map<string, ReputationProof>>(new Map());
 export const reputation_proof = writable<ReputationProof | null>(null);
-// All profiles discovered for the connected wallet (any type). Used by the
-// profile selector so a user with multiple profiles (PROFILE, JUDGE, …) can
-// pick which one is active.
-export const user_profiles = writable<ReputationProof[]>([]);
+// All proofs discovered for the connected wallet (any type). Used by the
+// profile selector (a name of the user interface) so a user with many proofs
+// can pick which one is active.
+export const user_proofs = writable<ReputationProof[]>([]);

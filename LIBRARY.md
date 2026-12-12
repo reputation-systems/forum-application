@@ -6,7 +6,7 @@ The configurable Forum component for the Ergo reputation library.
 
 ### Required
 
-  - `topic_id: string` - ID of the topic/project to discuss.
+  - `topic_id: string` - Id of the topic, in base 16: Hash.type then Hash.value of the bytes of the thing that people talk about. Calculate it with `topicIdFromBytes(bytes)`, or with `topicIdFromPair(idA, idB)` for a relation between two things.
 
 ### Optional - Configuration Stores
 
@@ -36,9 +36,9 @@ You can pass your own Svelte stores to control the configuration:
 
 ```svelte
 <script>
-  import { Forum } from 'forum-application';
+  import { Forum, topicIdFromBytes } from 'forum-application';
   
-  let topicId = "716f6e863f744b9ac22c97ec7b76ea5f5908bc5b2f67c61510bfc4751384ea7a";
+  let topicId = topicIdFromBytes(new TextEncoder().encode("my project"));
 </script>
 
 <Forum 
@@ -51,10 +51,10 @@ You can pass your own Svelte stores to control the configuration:
 
 ```svelte
 <script>
-  import { Forum } from 'forum-application';
+  import { Forum, topicIdFromBytes } from 'forum-application';
   import { writable } from 'svelte/store';
   
-  let topicId = "716f6e863f744b9ac22c97ec7b76ea5f5908bc5b2f67c61510bfc4751384ea7a";
+  let topicId = topicIdFromBytes(new TextEncoder().encode("my project"));
   
   // Your custom stores
   const mySpamLimit = writable("5");
@@ -80,9 +80,9 @@ You can pass your own Svelte stores to control the configuration:
 
 ```svelte
 <script>
-  import { Forum } from 'forum-application';
+  import { Forum, topicIdFromBytes } from 'forum-application';
   
-  let topicId = "716f6e863f744b9ac22c97ec7b76ea5f5908bc5b2f67c61510bfc4751384ea7a";
+  let topicId = topicIdFromBytes(new TextEncoder().encode("my project"));
 </script>
 
 <Forum 
@@ -116,10 +116,10 @@ The library exposes core TypeScript functions and types, allowing you to build c
 Functions to retrieve data from the blockchain.
 
 ```typescript
-import { fetchComments, fetchProfile, getTimestampFromBlockId } from 'forum-application';
+import { fetchComments, fetchProfile, getTimestampFromBlockId, topicIdFromBytes } from 'forum-application';
 
 // Fetch all comments for a specific topic/project ID
-const topicId = "your_topic_id_here";
+const topicId = topicIdFromBytes(thingBytes); // base 16
 const comments = await fetchComments(topicId);
 
 // Fetch the reputation profile of the connected user
@@ -161,10 +161,11 @@ import {
   postCommentAPI, 
   replyToCommentAPI, 
   flagSpamAPI, 
-  createProfileBox 
+  createProfileBox,
+  topicIdFromBytes
 } from 'forum-application';
 
-const topicId = "your_topic_id_here";
+const topicId = topicIdFromBytes(thingBytes); // base 16
 
 // Create a new comment
 // Returns the new Comment object

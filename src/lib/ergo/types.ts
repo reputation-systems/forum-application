@@ -9,7 +9,7 @@ import {
     parseDescriptor,
     opinionTypeFromDescriptor,
     typeRegistry,
-    REPUTATION_PROFILE_TYPE_ID,
+    PROOF_DESCRIPTION_TYPE_ID,
     type OpinionType
 } from 'reputation-system';
 
@@ -21,13 +21,12 @@ const discussion = parseDescriptor(DISCUSSION_DESCRIPTOR);
 const comment = parseDescriptor(COMMENT_DESCRIPTOR);
 const spamFlag = parseDescriptor(SPAM_FLAG_DESCRIPTOR);
 
-/** The reserve box (profile) of a proof: the type `reputation-profile` of the library. */
-export const PROFILE_TYPE_ID = REPUTATION_PROFILE_TYPE_ID;
-/** A comment on a discussion (object: the id of the discussion). */
+export { PROOF_DESCRIPTION_TYPE_ID };
+/** A comment on a topic (object: Hash.type then Hash.value of the bytes of the topic). */
 export const DISCUSSION_TYPE_ID = discussion.digest;
-/** A reply to a comment (object: the id of the box of the comment). */
+/** A reply to a comment (object: the opinion id of the comment). */
 export const COMMENT_TYPE_ID = comment.digest;
-/** A report of spam on a comment (object: the id of the box of the comment). */
+/** A report of spam on a comment (object: the opinion id of the comment). */
 export const SPAM_FLAG_TYPE_ID = spamFlag.digest;
 
 /** The types of the forum, to give to the library. */

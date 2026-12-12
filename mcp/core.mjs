@@ -13,7 +13,7 @@
  *      configured endpoint (the src reads call `get(explorer_uri)` internally,
  *      so there is no explorerUri argument to thread through), and
  *   3. exposes a few GENERIC reputation-library passthroughs (type list,
- *      profile list, raw box search, block timestamp) directly over
+ *      proof list, raw box search, block timestamp) directly over
  *      `reputation-system/node` — the SAME package the bundle + writes use. These
  *      are not forum logic, just a thin surface over the shared dependency.
  *
@@ -24,7 +24,7 @@ import * as lib from './_generated/lib.bundle.mjs';
 import {
   searchBoxes,
   getTimestampFromBlockId,
-  fetchAllProfiles
+  fetchAllProofs
 } from 'reputation-system/node';
 
 export const EXPLORER_API =
@@ -40,13 +40,13 @@ if (process.env.FORUM_SPAM_LIMIT !== undefined) {
 }
 
 // ── Type ids (digests of the formals) + supply (verbatim, src/lib/ergo/envs.ts via the bundle) ──
-export const PROFILE_TYPE_ID = lib.PROFILE_TYPE_ID;
+export const PROOF_DESCRIPTION_TYPE_ID = lib.PROOF_DESCRIPTION_TYPE_ID;
 export const DISCUSSION_TYPE_ID = lib.DISCUSSION_TYPE_ID;
 export const COMMENT_TYPE_ID = lib.COMMENT_TYPE_ID;
 export const SPAM_FLAG_TYPE_ID = lib.SPAM_FLAG_TYPE_ID;
 // The types that the forum knows: the ones of the library and its own (src/lib/ergo/types.ts).
 export const forumTypes = lib.forumTypes;
-export const PROFILE_TOTAL_SUPPLY = lib.PROFILE_TOTAL_SUPPLY;
+export const PROOF_TOTAL_SUPPLY = lib.PROOF_TOTAL_SUPPLY;
 
 // ── Pure scoring helper (verbatim, src/lib/ergo/commentObject.ts) ────────────
 export const getScore = lib.getScore;
@@ -55,7 +55,19 @@ export const getScore = lib.getScore;
 // The `explorerUri` params are accepted for signature compatibility with the
 // previous core, but the bundled reads use the `explorer_uri` store set above.
 export const fetchComments = (topicId, reply = false) => lib.fetchComments(topicId, reply);
-export const fetchCommentsByProfile = (profileTokenId) => lib.fetchCommentsByProfile(profileTokenId);
+export const fetchCommentsByProfile = (proofTokenId) => lib.fetchCommentsByProfile(proofTokenId);
+
+// ── Ids and contents (verbatim, src/lib/ergo/forumContent.ts via the bundle) ─
+export const {
+  topicIdFromBytes,
+  topicIdFromPair,
+  topicObject,
+  idToBytes,
+  encodeCommentContent,
+  commentIdOf,
+  checkContentSize,
+  checkBytesContent
+} = lib;
 export const fetchSpamCount = (commentId) => lib.fetchSpan(commentId);
 
 /**
@@ -82,13 +94,13 @@ export async function getTypes() {
 }
 
 /**
- * Reputation profiles (global, keyless view). The web app's `fetchProfile` is
+ * Reputation proofs (global, keyless view). The web app's `fetchProfile` is
  * scoped to the connected wallet via the dApp connector; in a Node/HTTP context
- * there is no connector, so this exposes the global profile list (optionally
- * filtered by type ids) via the library's `fetchAllProfiles`.
+ * there is no connector, so this exposes the global proof list (optionally
+ * filtered by type ids) via the library's `fetchAllProofs`.
  */
-export async function listProfiles({ types = [], isSelfDefined = true, limit = 50, offset = 0 } = {}, explorerUri = EXPLORER_API) {
-  return fetchAllProfiles(explorerUri, isSelfDefined, types, lib.forumTypes(), limit, offset);
+export async function listProofs({ types = [], isSelfDefined = true, limit = 50, offset = 0 } = {}, explorerUri = EXPLORER_API) {
+  return fetchAllProofs(explorerUri, isSelfDefined, types, lib.forumTypes(), limit, offset);
 }
 
 /**
@@ -101,7 +113,7 @@ export async function searchBoxesRaw(
 ) {
   const all = [];
   for await (const batch of searchBoxes(
-    explorerUri, tokenId, typeId, objectPointer, isLocked, polarization, content, ownerAddress, limit, offset
+    explorerUri, tokenId, typeId, objectPointer ? { hex: objectPointer } : undefined, isLocked, polarization, content, ownerAddress, limit, offset
   )) {
     all.push(...batch);
   }

@@ -3,32 +3,36 @@ import { reputation_proof } from './store';
 import { generate_reputation_proof } from './submit';
 import { type RPBox } from '$lib/ergo/object';
 import { type Comment } from './commentObject';
+import { renderCommonMark } from './markdown';
 import { fetchComments, fetchCommentsByProfile } from './commentFetch';
 import {
     COMMENT_TYPE_ID,
     DISCUSSION_TYPE_ID,
-    PROFILE_TOTAL_SUPPLY,
-    PROFILE_TYPE_ID,
+    PROOF_TOTAL_SUPPLY,
+    PROOF_DESCRIPTION_TYPE_ID,
     SPAM_FLAG_TYPE_ID
 } from './envs';
-import { MAX_INLINE_CONTENT_BYTES } from 'reputation-system';
+import {
+    checkContentSize,
+    commentIdOf,
+    encodeCommentContent,
+    idToBytes,
+    topicIdFromBytes,
+    topicObject
+} from './forumContent';
 
 /**
- * The text of a comment goes in R9 in mode inline, so a box can hold it. A longer text would need a
- * store of texts by digest (mode id), and the forum has none.
+ * The content of a comment goes in R9 in mode inline, so a box can hold it. A longer content would
+ * need a store of contents by digest (mode id), and the forum has none.
  */
-function checkTextSize(text: string): void {
-    const bytes = new TextEncoder().encode(text).length;
-    if (bytes > MAX_INLINE_CONTENT_BYTES) {
-        throw new Error(
-            `The text has ${bytes} bytes, and a comment can have at most ${MAX_INLINE_CONTENT_BYTES} bytes. Make the text shorter.`
-        );
-    }
+function contentOf(object: Uint8Array, text: string): Uint8Array {
+    const content = encodeCommentContent(object, text);
+    checkContentSize(content);
+    return content;
 }
 
-
-
 export async function fetchThreadsAPI(projectId: string): Promise<Comment[]> {
+    topicObject(projectId); // Throws if the id of the topic is not valid.
     console.log("API: fetchThreads", { projectId });
     return await fetchComments(projectId);
 }
@@ -41,9 +45,9 @@ export async function fetchCommentsByProfileAPI(profileId: string): Promise<Comm
 
 export async function createProfileBox(): Promise<string> {
     const profileTxId = await generate_reputation_proof(
-        PROFILE_TOTAL_SUPPLY,
-        PROFILE_TOTAL_SUPPLY,
-        PROFILE_TYPE_ID,
+        PROOF_TOTAL_SUPPLY,
+        PROOF_TOTAL_SUPPLY,
+        PROOF_DESCRIPTION_TYPE_ID,
         undefined,
         true,
         { name: "Anon" },
@@ -99,19 +103,33 @@ async function getOrCreateProfileBox(): Promise<RPBox | null> {
 
 }
 
-export async function postCommentAPI(projectId: string, text: string, sentiment: boolean): Promise<Comment> {
-    console.log("API: postComment", { projectId, text });
-    checkTextSize(text);
-
+/** The box to spend from. After a proof was created, the transaction has to confirm first. */
+async function requireProfileBox(): Promise<RPBox> {
     const inputProofBox = await getOrCreateProfileBox();
+    if (!inputProofBox) {
+        throw new Error("A new profile was created. Wait for the transaction to confirm, then try again.");
+    }
+    return inputProofBox;
+}
+
+/**
+ * Posts a comment on a topic. `topicId` is the id of the topic in base 16: Hash.type then
+ * Hash.value (see `topicIdFromBytes`). The content is the object, then the text.
+ */
+export async function postCommentAPI(topicId: string, text: string, sentiment: boolean): Promise<Comment> {
+    console.log("API: postComment", { topicId, text });
+    const object = topicObject(topicId);
+    const content = contentOf(object, text);
+
+    const inputProofBox = await requireProfileBox();
 
     const tx = await generate_reputation_proof(
         1,
-        PROFILE_TOTAL_SUPPLY,
+        PROOF_TOTAL_SUPPLY,
         DISCUSSION_TYPE_ID,
-        projectId,
+        object,
         sentiment,
-        text,
+        content,
         true,
         inputProofBox
     );
@@ -120,10 +138,10 @@ export async function postCommentAPI(projectId: string, text: string, sentiment:
     console.log("Comment transaction sent, ID:", tx);
 
     const newComment: Comment = {
-        id: `sim_box_${Math.random().toString(36).substring(2, 10)}`,
-        discussion: projectId,
+        id: commentIdOf(content),
+        discussion: topicId,
         authorProfileTokenId: inputProofBox.token_id,
-        text: text,
+        text: await renderCommonMark(text),
         timestamp: Date.now(),
         replies: [],
         isSpam: false,
@@ -134,24 +152,29 @@ export async function postCommentAPI(projectId: string, text: string, sentiment:
     return newComment;
 }
 
+/** Replies to a comment. `parentCommentId` is the id of the comment in base 16 (32 bytes). */
 export async function replyToCommentAPI(
     parentCommentId: string,
-    projectId: string,
+    topicId: string,
     text: string,
     sentiment: boolean
 ): Promise<Comment> {
-    console.log("API: replyToComment", { parentCommentId, projectId, text });
-    checkTextSize(text);
+    console.log("API: replyToComment", { parentCommentId, topicId, text });
+    const object = idToBytes(parentCommentId);
+    if (object.length !== 32) {
+        throw new Error(`The id of a comment has 32 bytes. Got ${object.length}.`);
+    }
+    const content = contentOf(object, text);
 
-    const inputProofBox = await getOrCreateProfileBox();
+    const inputProofBox = await requireProfileBox();
 
     const tx = await generate_reputation_proof(
         1,
-        PROFILE_TOTAL_SUPPLY,
+        PROOF_TOTAL_SUPPLY,
         COMMENT_TYPE_ID,
-        parentCommentId,
+        object,
         sentiment,
-        text,
+        content,
         true,
         inputProofBox
     );
@@ -160,10 +183,10 @@ export async function replyToCommentAPI(
     console.log("Reply transaction sent, ID:", tx);
 
     const newReply: Comment = {
-        id: `sim_box_${Math.random().toString(36).substring(2, 10)}`,
-        discussion: projectId,
+        id: commentIdOf(content),
+        discussion: topicId,
         authorProfileTokenId: inputProofBox.token_id,
-        text: text,
+        text: await renderCommonMark(text),
         timestamp: Date.now(),
         replies: [],
         isSpam: false,
@@ -174,16 +197,21 @@ export async function replyToCommentAPI(
     return newReply;
 }
 
+/** Reports a comment as spam. `targetCommentId` is the id of the comment in base 16 (32 bytes). */
 export async function flagSpamAPI(targetCommentId: string): Promise<{ targetCommentId: string }> {
     console.log("API: flagSpam", { targetCommentId });
+    const object = idToBytes(targetCommentId);
+    if (object.length !== 32) {
+        throw new Error(`The id of a comment has 32 bytes. Got ${object.length}.`);
+    }
 
-    const inputProofBox = await getOrCreateProfileBox();
+    const inputProofBox = await requireProfileBox();
 
     const tx = await generate_reputation_proof(
         1,
-        PROFILE_TOTAL_SUPPLY,
+        PROOF_TOTAL_SUPPLY,
         SPAM_FLAG_TYPE_ID,
-        targetCommentId,
+        object,
         true,
         null,
         true,
@@ -201,8 +229,9 @@ export async function flagSpamAPI(targetCommentId: string): Promise<{ targetComm
 export const threads = writable<Comment[]>([]);
 export const isLoading = writable<boolean>(true);
 export const error = writable<string | null>(null);
+// The id of the topic, in base 16: Hash.type then Hash.value of the bytes of the topic.
 export const currentProjectId = writable<string>(
-    "716f6e863f744b9ac22c97ec7b76ea5f5908bc5b2f67c61510bfc4751384ea7a"
+    topicIdFromBytes(new TextEncoder().encode("forum-application"))
 );
 
 export async function loadThreads() {
@@ -307,7 +336,7 @@ export async function flagSpam(targetCommentId: string) {
     console.log("Flagging as spam:", targetCommentId);
 
     try {
-        const { targetTokenId: confirmedId } = await flagSpamAPI(targetCommentId);
+        const { targetCommentId: confirmedId } = await flagSpamAPI(targetCommentId);
 
         if (confirmedId) {
             threads.update(currentThreadList => {

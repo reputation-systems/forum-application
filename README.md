@@ -15,7 +15,7 @@ Every forum object is an Ergo box that follows a common reputation-proof contrac
 * **Token(0)**: `(Coll[Byte], Long)` -> `(repTokenId, amount)` — the reputation token that this contract protects.
 * **R4**: `Coll[Byte]` -> the **digest of the formal of the opinion type**
 
-  * Purpose: identifies the object type (PROFILE, DISCUSSION, COMMENT, SPAM_FLAG). A type has no token and no deployment: its id is the digest of its formal. See *Types* below.
+  * Purpose: identifies the object type (proof-description, DISCUSSION, COMMENT, SPAM_FLAG). A type has no token and no deployment: its id is the digest of its formal. See *Types* below.
 * **R5**: `Coll[Byte]` -> `object`
 
   * Purpose: type-specific identifier (see *Types & semantics* below).
@@ -31,22 +31,28 @@ Every forum object is an Ergo box that follows a common reputation-proof contrac
   * Purpose: opinion flag (positive/negative) for DISCUSSION/COMMENT; ignored for PROFILE; always `true` for SPAM_FLAG.
 * **R9**: `Coll[Byte]` -> content
 
-  * Purpose: profile data, discussion text, comment text. A comment is at most `MAX_INLINE_CONTENT_BYTES` (2048) bytes in UTF-8, because a box has a limit of 4096 bytes in all.
+  * Purpose: profile data, discussion text, comment text. The object and the text of a comment are at most `MAX_INLINE_CONTENT_BYTES` (2048) bytes, because a box has a limit of 4096 bytes in all.
 
 ## Types
 
-The types of the forum are descriptors in `src/lib/descriptors/`. Each descriptor has **tags**, **prose** and a **formal**. Only the formal gives the identity: the id of a type is the blake2b-256 digest of its formal, and it is the R4 of its boxes. A change to the formal gives another type. `src/lib/ergo/types.ts` reads the descriptors and gives the ids (`DISCUSSION_TYPE_ID`, `COMMENT_TYPE_ID`, `SPAM_FLAG_TYPE_ID`). The reserve box (profile) uses the type `reputation-profile` of the `reputation-system` library.
+The types of the forum are descriptors in `src/lib/descriptors/`. Each descriptor has **tags**, **prose** and a **formal**. Only the formal gives the identity: the id of a type is the blake2b-256 digest of its formal, and it is the R4 of its boxes. A change to the formal gives another type. `src/lib/ergo/types.ts` reads the descriptors and gives the ids (`DISCUSSION_TYPE_ID`, `COMMENT_TYPE_ID`, `SPAM_FLAG_TYPE_ID`). The description of a proof (the reserve box) uses the type `proof-description` of the `reputation-system` library (`PROOF_DESCRIPTION_TYPE_ID`).
 
-| Type | Descriptor | R5 (object) |
-| --- | --- | --- |
-| `reputation-profile` | library | the id of the proof token |
-| `forum-discussion` | `forum-discussion.descriptor` | the id of the discussion (topic) |
-| `forum-comment` | `forum-comment.descriptor` | the box id of the comment that it answers |
-| `forum-spam-flag` | `forum-spam-flag.descriptor` | the box id of the comment that it reports |
+| Type | Descriptor | R5 (object) | R9 (content) |
+| --- | --- | --- | --- |
+| `proof-description` | library | the id of the proof token | the description of the proof |
+| `forum-discussion` | `forum-discussion.descriptor` | the id of the topic: Hash.type then Hash.value of the bytes of the thing | the object, then the text in CommonMark |
+| `forum-comment` | `forum-comment.descriptor` | the id of the comment that it answers (32 bytes) | the object, then the text in CommonMark |
+| `forum-spam-flag` | `forum-spam-flag.descriptor` | the id of the comment that it reports (32 bytes) | empty |
+
+**Ids.** The component `Forum` gets the id of the topic in base 16 (`topic_id`). `topicIdFromBytes(bytes)` calculates it from the bytes of the thing that people talk about, and `topicIdFromPair(a, b)` calculates it for a relation between two things (the two ids go in the order of their bytes). The id of a comment is the blake2b-256 digest of its content (the concept `opinion-id`). The content holds the object, so the id gives the object and the text together: two boxes with the same content are one comment, and their weights add. Replies and spam flags name the comment by this id, not by the id of a box. A reader finds them downward: from the topic to its comments, and from a comment to its replies and its spam flags.
+
+**Text.** The text is CommonMark. A reader does not use a comment whose content does not start with its object. The HTML blocks and the raw HTML of the text show as text, never as HTML. A comment is published locked.
+
+**Note.** The content is bytes, and the object is not always UTF-8. The library `reputation-system` must write a `Uint8Array` content in R9 as it is. The forum checks this before it writes (`checkBytesContent`).
 
 ## Object Types and How They Map to Registers
 
-* **PROFILE** (`reputation-profile`)
+* **PROFILE** (`proof-description`)
 
   * `R5`: `profile_token_id` (the id of the proof token, the same as the token in Token(0)). A box with this object is a reserve box.
   * `R6`: `(false, false)` (profiles are updatable).
@@ -56,21 +62,21 @@ The types of the forum are descriptors in `src/lib/descriptors/`. Each descripto
 
 * **DISCUSSION** (`forum-discussion`: a comment on a discussion attached to an object in the ecosystem)
 
-  * `R5`: `topic_identifier` (example: fundraising campaign id, game id, project id — any opaque identifier chosen by the app).
+  * `R5`: the id of the topic: Hash.type then Hash.value of the bytes of the thing that people talk about (the app gives the thing, for example the formal of an objective).
   * `R6`: `(true, false)` (locked — immutable box).
   * `R8`: `Boolean` (opinion flag — true/false; semantic meaning is app-defined, e.g. positive/negative).
-  * `R9`: the text of the comment.
+  * `R9`: the content: the bytes of the object (`R5`), then the text of the comment in CommonMark.
 
 * **COMMENT** (`forum-comment`: a reply)
 
-  * `R5`: `parent_box_id` (the Ergo `box_id` of the comment/topic being replied to). Replies reference the *box id* of the parent.
+  * `R5`: the id of the parent comment (the digest of its content, 32 bytes). Replies do not use the box id: a box id is a value of one ledger.
   * `R6`: `(true, false)` (locked — immutable reply box).
   * `R8`: `Boolean` (opinion flag — optional app semantics).
-  * `R9`: reply content (message text).
+  * `R9`: the content: the bytes of the object (`R5`), then the text of the reply in CommonMark.
 
 * **SPAM_FLAG** (`forum-spam-flag`)
 
-  * `R5`: `target_box_id` (the box id of the item being flagged).
+  * `R5`: the id of the comment that it reports (32 bytes), not a box id.
   * `R6`: `(true, false)` (locked).
   * `R8`: always `true`.
   * `R9`: empty.
@@ -138,7 +144,7 @@ Although each user action produces an immutable on-chain box, **rendering, threa
 
 4. **Flag Spam**
 
-   * Client publishes a SPAM_FLAG box whose `R5` equals the targeted `box_id`.
+   * Client publishes a SPAM_FLAG box whose `R5` equals the id of the targeted comment.
    * Client tallies spam boxes per target box to decide whether to hide it.
 
 ---

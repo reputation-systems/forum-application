@@ -29,17 +29,31 @@ export { getScore } from '../src/lib/ergo/commentObject.ts';
 // Type ids (digests of the formals), default supply, and the explorer/spam persisted stores —
 // src/lib/ergo/envs.ts.
 export {
-  PROFILE_TYPE_ID,
+  PROOF_DESCRIPTION_TYPE_ID,
   DISCUSSION_TYPE_ID,
   COMMENT_TYPE_ID,
   SPAM_FLAG_TYPE_ID,
-  PROFILE_TOTAL_SUPPLY,
+  PROOF_TOTAL_SUPPLY,
   explorer_uri,
   SPAM_LIMIT
 } from '../src/lib/ergo/envs.ts';
 
 // The opinion types of the forum (descriptors in src/lib/descriptors) — src/lib/ergo/types.ts.
 export { FORUM_TYPES, forumTypes } from '../src/lib/ergo/types.ts';
+
+// The ids and the contents of the forum types: topic id, comment id, object, content —
+// src/lib/ergo/forumContent.ts.
+export {
+  topicIdFromBytes,
+  topicIdFromPair,
+  topicObject,
+  idToBytes,
+  encodeCommentContent,
+  decodeCommentContent,
+  commentIdOf,
+  checkContentSize,
+  checkBytesContent
+} from '../src/lib/ergo/forumContent.ts';
 
 // Byte/hex helper — src/lib/ergo/utils.ts.
 export { hexToUtf8 } from '../src/lib/ergo/utils.ts';

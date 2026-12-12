@@ -1,5 +1,5 @@
 /**
- * Forum write helpers: signer selection from environment, profile-box shaping,
+ * Forum write helpers: signer selection from environment, proof-box shaping,
  * and result normalization. Modeled directly on
  * `reputation-system/mcp/lib.mjs` — forum writes ARE reputation opinions, so the
  * signer abstraction is identical; only the env var prefix differs (FORUM_*).
@@ -10,7 +10,7 @@
  * functions backed by a Signer selected below.
  */
 import { SeedSigner, UnsignedSigner, searchBoxes, convertToRPBox } from 'reputation-system/node';
-import { EXPLORER_API, PROFILE_TYPE_ID, forumTypes } from './core.mjs';
+import { EXPLORER_API, PROOF_DESCRIPTION_TYPE_ID, forumTypes } from './core.mjs';
 
 /**
  * Build the configured Signer from environment.
@@ -47,7 +47,7 @@ export function makeSigner() {
 }
 
 /**
- * Fetch a reputation-proof (profile) box by id and shape it into the RPBox
+ * Fetch a reputation-proof box by id and shape it into the RPBox
  * `main_box` that `create_opinion_with_signer` consumes. R4 is the digest of the formal of its
  * type, and R6 is the pair (locked, id): the library reads both (`convertToRPBox`).
  */
@@ -61,7 +61,7 @@ export async function fetchMainBox(mainBoxId, explorerUri = EXPLORER_API) {
 
   const reputationTokenId = box?.assets?.[0]?.tokenId;
   if (!reputationTokenId) {
-    throw new Error(`Box ${mainBoxId} holds no reputation token; not a valid profile box.`);
+    throw new Error(`Box ${mainBoxId} holds no reputation token; not a valid proof box.`);
   }
 
   const main_box = convertToRPBox(box, reputationTokenId, forumTypes());
@@ -72,22 +72,22 @@ export async function fetchMainBox(mainBoxId, explorerUri = EXPLORER_API) {
 }
 
 /**
- * Resolve the profile box to spend from for a forum write. If `mainBoxId` is
- * given, shape it directly. Otherwise auto-discover the signer's own profile:
- * search unspent PROFILE-type boxes owned by the signer's change address and
+ * Resolve the proof box to spend from for a forum write. If `mainBoxId` is
+ * given, shape it directly. Otherwise auto-discover the signer's own proof:
+ * search unspent proof-description boxes owned by the signer's change address and
  * pick the first unlocked one with tokens. This mirrors the web app's
- * `getOrCreateProfileBox`, minus the create branch (callers create a profile
- * explicitly via `create_profile`).
+ * `getOrCreateProfileBox`, minus the create branch (callers create a proof
+ * explicitly via `create_proof`).
  */
 export async function resolveMainBox(signer, mainBoxId, explorerUri = EXPLORER_API) {
   if (mainBoxId) return fetchMainBox(mainBoxId, explorerUri);
 
   const address = await signer.getChangeAddress();
   if (!address) {
-    throw new Error('No mainBoxId given and signer has no address to auto-discover a profile box.');
+    throw new Error('No mainBoxId given and signer has no address to auto-discover a proof box.');
   }
   for await (const boxes of searchBoxes(
-    explorerUri, undefined, PROFILE_TYPE_ID, undefined, false, undefined, undefined, address, 100
+    explorerUri, undefined, PROOF_DESCRIPTION_TYPE_ID, undefined, false, undefined, undefined, address, 100
   )) {
     for (const box of boxes) {
       if (!box.assets?.length) continue;
@@ -95,7 +95,7 @@ export async function resolveMainBox(signer, mainBoxId, explorerUri = EXPLORER_A
     }
   }
   throw new Error(
-    `No unlocked profile box found for ${address}. Create one first with create_profile, or pass mainBoxId explicitly.`
+    `No unlocked proof box found for ${address}. Create one first with create_proof, or pass mainBoxId explicitly.`
   );
 }
 

@@ -1,24 +1,34 @@
 tags: forum-discussion, forum comment, discussion comment
 
-A comment on a discussion of the forum application. The object is the id of the
-discussion: the bytes of the id of the topic that people talk about. For a topic with an id
-in base 16, they are the bytes of that id. The weight of the box is the part of the
-reputation of the author that the author puts behind the comment.
+A comment on a topic of the forum application. The object is the id of the topic:
+Hash.type then Hash.value of the bytes of the thing that people talk about, with any
+hash. The type does not say what the thing is: the application that shows the forum
+gives it. For example, a registry of objectives uses the formal of an objective, the
+content of a benchmark or of a result, or a serialized Service. A topic that has no bytes
+of its own uses the bytes of a text that names it.
 
-A positive opinion says that the author agrees with the topic, and a negative opinion says
-that the author does not. The text of the comment is the content. A reader shows the text as
-Markdown, and it cleans the text before it shows it.
+The content is the object, then the text of the comment in CommonMark. The content holds
+the object, so the id of the opinion (the concept opinion-id) gives the topic and the
+text together. A reply (forum-comment) and a report of spam (forum-spam-flag) name the
+comment by this id, not by the id of a box: on a ledger, the id of a box can change, and
+a box id is a value of one ledger. Two comments with the same text on the same topic are
+one comment, and their weights add.
 
-A comment on another comment is a forum-comment. A report of spam is a forum-spam-flag.
+A positive opinion says that the author agrees with the topic, and a negative opinion
+says that the author does not. A reader shows the text as CommonMark, and it does not run
+the HTML of the text. A reader counts the reports of spam of the comment to decide if it
+shows the comment.
 
-The type does not depend on a ledger. The forum application publishes these boxes locked on a
-ledger whose protocol can lock a box, so the author cannot change the comment after it
-publishes it. The publisher chooses the lock for each box. It is not a part of the type.
+The type does not depend on a ledger. The forum application publishes these boxes locked
+on a ledger whose protocol can lock a box, so the author cannot change the comment after
+it publishes it. The publisher selects the lock for each box: it is not a part of the
+type.
 
 === formal
-about=a comment on a discussion: positive, the author agrees with the topic; negative, the author does not
-class=opinion-type
-content=the UTF-8 bytes of the text of the comment, in Markdown
+about=a comment on the topic whose id is the object: positive, the author agrees with the topic; negative, the author does not
+class=0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:2fa35594ec265ba309faa3a60dd83442646a2fc9c0300650eef442fd0d6365e2
+content=the bytes of the object, then the bytes, in the characters of the concept 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7c49d47cd0e6c95f4ad7101fb98ef1ba156502a2e17aa5085feacc5f25df44cb, of the text of the comment, in the form of the document 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7bd88ca0fa924333392edd1f395232e922bc1b9e9a60c299498601b6218f279b, with no other byte
+id=0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:c7324014759a1dace8a020afef55965ba6902700dc0516e7ed6e8d29016b76c1
 name=forum-discussion
-object=the bytes of the id of the discussion: the bytes of its base 16 id if it is in base 16, or else the UTF-8 bytes of its text
-reader=a reader shows the text as Markdown and cleans it before it shows it; a reader counts the spam flags of the box to decide if it shows the comment
+object=Hash.type then Hash.value of the bytes of the thing that people talk about, with no other byte: Hash.value is the digest of those bytes with the hash whose type is Hash.type, and the two have the same length; the type does not give what the thing is
+reader=a reader does not use an opinion whose content does not start with the object; it shows the text in the form of the document 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7bd88ca0fa924333392edd1f395232e922bc1b9e9a60c299498601b6218f279b, and it shows the HTML blocks and the raw HTML that that document defines as text, not as HTML

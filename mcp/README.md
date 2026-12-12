@@ -43,9 +43,9 @@ is what an agent/REST consumer wants — not browser HTML.
 - `_generated/lib.bundle.mjs` — the committed bundle.
 - `core.mjs` — **thin** adapter: re-exports the bundle's forum reads + constants,
   points the bundled `explorer_uri`/`SPAM_LIMIT` stores at the configured env, and
-  adds a few generic `reputation-system/node` passthroughs (type list, profile
+  adds a few generic `reputation-system/node` passthroughs (type list, proof
   list, raw box search, block timestamp) — exposing the library, not duplicating it.
-- `lib.mjs` — signer factory (`FORUM_SIGNER_MODE=seed|unsigned`), profile-box
+- `lib.mjs` — signer factory (`FORUM_SIGNER_MODE=seed|unsigned`), proof-box
   resolution, result normalization.
 - `tools.mjs` — the single `TOOLS` + `HANDLERS` (+ `REST_ROUTES`) registry shared
   by both transports. Writes are reputation opinions via `create_*_with_signer`.

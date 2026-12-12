@@ -111,7 +111,7 @@
 
 		const init = async () => {
 			await connectWallet();
-			// fetchProfile populates the reputation_proof + user_profiles
+			// fetchProfile populates the reputation_proof + user_proofs
 			// stores; the reactive `$: profile = $reputation_proof` keeps
 			// the local binding in sync.
 			await fetchProfile(ergo);

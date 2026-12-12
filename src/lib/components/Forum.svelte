@@ -26,6 +26,8 @@
     declare const ergo: any;
 
     // Props parametrizables
+    // The id of the topic, in base 16: Hash.type then Hash.value of the bytes of the thing that
+    // people talk about. `topicIdFromBytes` and `topicIdFromPair` calculate it.
     export let topic_id: string;
     export let spam_limit: Writable<string> | null = null;
     export let web_explorer_uri_tx: Writable<string> | null = null;
@@ -234,7 +236,7 @@
                     type="text"
                     id="topic-id-input"
                     bind:value={topic_id}
-                    placeholder="Enter Topic/Project/Discussion ID"
+                    placeholder="Topic id in base 16 (Hash.type then Hash.value)"
                     class="font-mono"
                 />
                 <Button on:click={handleLoadThreads} variant="outline"

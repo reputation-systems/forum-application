@@ -2,7 +2,7 @@
     import { Button } from "$lib/components/ui/button/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
     import { Check, ChevronDown, IdCard } from "lucide-svelte";
-    import { reputation_proof, user_profiles } from "$lib/ergo/store";
+    import { reputation_proof, user_proofs } from "$lib/ergo/store";
     import type { ReputationProof } from "$lib/ergo/object";
 
     function selectProfile(profile: ReputationProof) {
@@ -32,7 +32,7 @@
     }
 </script>
 
-{#if $user_profiles.length > 1}
+{#if $user_proofs.length > 1}
     <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild let:builder>
             <Button
@@ -52,7 +52,7 @@
         <DropdownMenu.Content class="w-[320px]">
             <DropdownMenu.Label>Select a Profile / Proof</DropdownMenu.Label>
             <DropdownMenu.Separator />
-            {#each $user_profiles as profile (profile.token_id)}
+            {#each $user_proofs as profile (profile.token_id)}
                 {@const active = $reputation_proof?.token_id === profile.token_id}
                 <DropdownMenu.Item
                     on:click={() => selectProfile(profile)}
