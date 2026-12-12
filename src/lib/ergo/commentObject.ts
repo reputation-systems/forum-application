@@ -1,5 +1,5 @@
 export interface Comment {
-    id: string; // Box ID of the comment.
+    id: string; // The opinionId of the comment: blake2b-256 of its content, in base 16.
     discussion: string;  // Discussion ID  (any invented ID, in case of Bounty or Bene, is the project ID)
     authorProfileTokenId: string; // Reputation proof token ID (profile ID)
     text: string;

@@ -172,11 +172,13 @@ const topicId = topicIdFromBytes(thingBytes); // base 16
 const newComment = await postCommentAPI(topicId, "This is my comment", true); // true = positive, false = negative
 
 // Reply to a comment
-const parentCommentId = "parent_box_id";
+// The id of the parent comment (its opinionId): blake2b-256 of its content, in base 16 (32 bytes). Never a box id.
+const parentCommentId = parentComment.id;
 const reply = await replyToCommentAPI(parentCommentId, topicId, "My reply", true);
 
 // Flag a comment as spam
-await flagSpamAPI("spam_comment_id");
+// The argument is the id of the comment (its opinionId)
+await flagSpamAPI(comment.id);
 
 // Create a profile (if fetchProfile returns null)
 await createProfileBox();

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository describes a **decentralized Forum application** built on the Ergo blockchain, based on the **Ergo Reputation System**. The app allows users to create profiles (reputation proofs), post topics and discussions, reply to posts (forming threads), and flag boxes as spam. Every action is represented on-chain as a **box** with a fixed register layout, where replies and spam flags reference the **box_id** of the targeted box.
+This repository describes a **decentralized Forum application** built on the Ergo blockchain, based on the **Ergo Reputation System**. The app allows users to create profiles (reputation proofs), post topics and discussions, reply to posts (forming threads), and flag boxes as spam. Every action is represented on-chain as a **box** with a fixed register layout, where replies and spam flags reference the **opinionId** of the targeted comment: the blake2b-256 digest of its content (32 bytes). A box id is never a reference. The content of a comment is its object (the topic or the parent comment), then the text in CommonMark.
 
 > This document explains the functionality of the **Svelte Forum component** (Svelte 4). For a detailed list of all available properties and examples, please refer to the **[Library API Reference](LIBRARY.md)**.
 
@@ -105,8 +105,8 @@ Although each user action produces an immutable on-chain box, **rendering, threa
 
 * The client scans forum-related boxes with the forum reputation ErgoTree and groups them by type (R4: the digest of the formal).
 * Discussions are displayed by `topic_identifier` (R5 for DISCUSSION boxes).
-* Replies are linked to their parent via `R5` which contains the `parent_box_id`. Recursively linking replies creates threaded conversations.
-* Spam flags are boxes whose `R5` matches a targeted `box_id`. The client tallies spam flags per box.
+* A comment of a topic has the id of the topic in `R5`: Hash.type then Hash.value. A reply has the `opinionId` of its parent comment in `R5` (32 bytes, blake2b-256 of the content of the parent). Recursively linking replies creates threaded conversations.
+* Spam flags are boxes whose `R5` is the `opinionId` of the targeted comment. The client tallies spam flags per `opinionId`.
 
 ## Spam filtering policy
 
@@ -129,23 +129,23 @@ Although each user action produces an immutable on-chain box, **rendering, threa
 
 1. **Create a Profile (reputation proof)**
 
-   * User calls `createProfile(...)` and mints/acquires the reputation token.
+   * User calls `createProfileBox()` (it uses `create_proof` of the `reputation-system` library) and mints/acquires the reputation token.
    * The client publishes a PROFILE box with `R6=false` so future profile updates are allowed.
 
 2. **Post a Topic**
 
    * Client ensures the author has a profile and acceptable reputation (optional).
-   * Client publishes a TOPIC box where `R5` contains the topic identifier and `R9` contains the message.
+   * Client publishes a COMMENT box where `R5` is the id of the topic (Hash.type then Hash.value) and `R9` is the object, then the text in CommonMark.
 
 3. **Reply to a Topic/Comment**
 
-   * Client publishes a REPLY box where `R5` equals the parent `box_id`.
+   * Client publishes a REPLY box where `R5` is the `opinionId` of the parent comment. The content is the `opinionId`, then the text in CommonMark.
    * Thread reconstruction uses `R5` to link replies.
 
 4. **Flag Spam**
 
    * Client publishes a SPAM_FLAG box whose `R5` equals the id of the targeted comment.
-   * Client tallies spam boxes per target box to decide whether to hide it.
+   * Client tallies spam boxes per target `opinionId` to decide whether to hide the comment.
 
 ---
 
@@ -179,11 +179,11 @@ It is also possible to implement **individual blocking mechanisms** between prof
 
 * For example, **Alice** posts content that **Bob** dislikes.  
   Bob can **block Alice** by publishing an on-chain proof (a small box referencing Alice’s profile).  
-  This can be implemented as a new action type — a `PROFILE`-targeted block — using the same reputation contract structure.
+  This can be implemented as a new action type — a block targeted at a proof — using the same reputation contract structure.
 
 * This block box would:
-  * Have `R4 = PROFILE` (indicating it targets a profile).
-  * Have `R5` = `profile_box_id` (the `box_id` of Alice’s profile).
+  * Have an `R4` that is the id of the type of the block.
+  * Have `R5` = the id of the proof token of Alice (32 bytes). A box id is never used.
   * Be **locked** (`R6=true`), immutable, and easily verifiable by other clients.
   * Optionally include reason or metadata in `R9`.
 
