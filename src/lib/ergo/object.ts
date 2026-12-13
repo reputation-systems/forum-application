@@ -1,11 +1,11 @@
-import { type ReputationProof, type RPBox, type OpinionType } from "reputation-system";
+import { type ReputationProof, type RPBox, type OpinionType } from "sigma-reputation-system";
 export { type ReputationProof, type RPBox, type OpinionType };
 import { get } from 'svelte/store';
 import { proofs, compute_deep_level } from "./store";
 import { stringToRendered } from "./utils";
 
 // --- CORE TYPES ---
-// Types are now imported from reputation-system
+// Types are now imported from sigma-reputation-system
 
 // --- ENUMS & UTILITIES ---
 

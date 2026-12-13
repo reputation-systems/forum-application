@@ -7,13 +7,13 @@
  *
  * Every read is delegated to core.mjs; every write goes through a Signer
  * (lib.mjs makeSigner, FORUM_SIGNER_MODE=seed|unsigned) and the
- * `reputation-system/node` `*_with_signer` builders. Writes return a submitted
+ * `sigma-reputation-system/node` `*_with_signer` builders. Writes return a submitted
  * txId (seed mode) or an unsigned EIP-12 tx (unsigned mode) via describeResult.
  */
 import {
   create_opinion_with_signer,
   create_proof_with_signer
-} from 'reputation-system/node';
+} from 'sigma-reputation-system/node';
 
 import {
   EXPLORER_API,

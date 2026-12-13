@@ -12,7 +12,7 @@ import {
   searchBoxes,
   fetchAllUserProofs,
   parseR6
-} from "reputation-system";
+} from "sigma-reputation-system";
 
 // Minimal definition of the Explorer API response for a box
 interface ApiBox {

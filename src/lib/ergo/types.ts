@@ -11,7 +11,7 @@ import {
     typeRegistry,
     PROOF_DESCRIPTION_TYPE_ID,
     type OpinionType
-} from 'reputation-system';
+} from 'sigma-reputation-system';
 
 import DISCUSSION_DESCRIPTOR from '../descriptors/forum-discussion.descriptor';
 import COMMENT_DESCRIPTOR from '../descriptors/forum-comment.descriptor';

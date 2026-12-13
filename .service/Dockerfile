@@ -17,8 +17,8 @@ FROM node:20-slim
 
 WORKDIR /app
 
-# Production deps only (better layer caching: deps before source). reputation-system
-# is the github pin (github:reputation-systems/reputation-system) — fetched by npm
+# Production deps only (better layer caching: deps before source). sigma-reputation-system
+# is the github pin (github:reputation-systems/sigma-reputation-system) — fetched by npm
 # over HTTPS, no committed tarball. Its committed dist/ ships the ./node entry, so
 # no extra build step is needed here.
 COPY ./package.json /app/package.json

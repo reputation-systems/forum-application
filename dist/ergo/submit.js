@@ -1,10 +1,10 @@
 import { get } from 'svelte/store';
 import { explorer_uri } from './envs';
 import { checkBytesContent } from './forumContent';
-import { create_proof, create_opinion } from "reputation-system";
+import { create_proof, create_opinion } from "sigma-reputation-system";
 /**
  * Generates or modifies a reputation proof by building and submitting a transaction.
- * This is now a wrapper around the reputation-system library.
+ * This is now a wrapper around the sigma-reputation-system library.
  * The content can be bytes (a Uint8Array): the library writes them in R9 as they are.
  */
 export async function generate_reputation_proof(token_amount, total_supply, type_id, object_pointer, polarization, content, is_locked = false, input_proof) {

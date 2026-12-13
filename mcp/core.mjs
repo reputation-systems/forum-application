@@ -14,7 +14,7 @@
  *      so there is no explorerUri argument to thread through), and
  *   3. exposes a few GENERIC reputation-library passthroughs (type list,
  *      proof list, raw box search, block timestamp) directly over
- *      `reputation-system/node` — the SAME package the bundle + writes use. These
+ *      `sigma-reputation-system/node` — the SAME package the bundle + writes use. These
  *      are not forum logic, just a thin surface over the shared dependency.
  *
  * Reuse instead of duplication is the whole point: change a read in `src/` and a
@@ -25,7 +25,7 @@ import {
   searchBoxes,
   getTimestampFromBlockId,
   fetchAllProofs
-} from 'reputation-system/node';
+} from 'sigma-reputation-system/node';
 
 export const EXPLORER_API =
   (typeof process !== 'undefined' && process.env && process.env.FORUM_EXPLORER_API) ||
@@ -83,7 +83,7 @@ export async function scoreTopic(topicId) {
 }
 
 // ── Generic reputation-library passthroughs (not forum logic) ────────────────
-// Thin adapters over `reputation-system/node` — exposing the underlying library,
+// Thin adapters over `sigma-reputation-system/node` — exposing the underlying library,
 // not duplicating its logic. explorerUri defaults to the configured endpoint.
 
 /** The opinion types that the forum knows. The id of a type is the digest of its formal (R4). */

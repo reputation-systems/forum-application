@@ -1,15 +1,15 @@
 /**
  * Forum write helpers: signer selection from environment, proof-box shaping,
  * and result normalization. Modeled directly on
- * `reputation-system/mcp/lib.mjs` — forum writes ARE reputation opinions, so the
+ * `sigma-reputation-system/mcp/lib.mjs` — forum writes ARE reputation opinions, so the
  * signer abstraction is identical; only the env var prefix differs (FORUM_*).
  *
  * The browser app signs forum writes through the Nautilus `ergo` connector
  * (`src/lib/ergo/submit.ts`). Here there is no connector: writes are built (and,
- * in seed mode, submitted) via `reputation-system/node`'s `*_with_signer`
+ * in seed mode, submitted) via `sigma-reputation-system/node`'s `*_with_signer`
  * functions backed by a Signer selected below.
  */
-import { SeedSigner, UnsignedSigner, searchBoxes, convertToRPBox } from 'reputation-system/node';
+import { SeedSigner, UnsignedSigner, searchBoxes, convertToRPBox } from 'sigma-reputation-system/node';
 import { EXPLORER_API, PROOF_DESCRIPTION_TYPE_ID, forumTypes } from './core.mjs';
 
 /**

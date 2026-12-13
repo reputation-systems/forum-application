@@ -5,7 +5,7 @@ import { forumTypes } from './types';
 import { reputation_proof, user_proofs } from './store';
 import { renderCommonMark } from './markdown';
 import { commentIdOf, decodeCommentContent, idToBytes } from './forumContent';
-import { getTimestampFromBlockId, searchBoxes, fetchAllUserProofs, parseR6 } from "reputation-system";
+import { getTimestampFromBlockId, searchBoxes, fetchAllUserProofs, parseR6 } from "sigma-reputation-system";
 // In mode id, R9 holds the digest of the content, and the forum has no store of contents to get it from.
 // The comments of the forum are published in mode inline (see commentStore.ts), so this is for the
 // boxes of other applications. The other registers of the box still count.

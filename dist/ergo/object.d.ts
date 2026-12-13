@@ -1,4 +1,4 @@
-import { type ReputationProof, type RPBox, type OpinionType } from "reputation-system";
+import { type ReputationProof, type RPBox, type OpinionType } from "sigma-reputation-system";
 export { type ReputationProof, type RPBox, type OpinionType };
 export declare function token_rendered(proof: ReputationProof): string;
 export declare enum Network {

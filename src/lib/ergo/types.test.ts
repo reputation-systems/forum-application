@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasOpinionId, formalValue, OPINION_ID_CONCEPT_ID, OPINION_TYPE_CLASS_ID } from 'reputation-system';
+import { hasOpinionId, formalValue, OPINION_ID_CONCEPT_ID, OPINION_TYPE_CLASS_ID } from 'sigma-reputation-system';
 import { COMMENT_TYPE_ID, DISCUSSION_TYPE_ID, FORUM_TYPES, SPAM_FLAG_TYPE_ID } from './types';
 
 const BLAKE2B_256 = '0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8';

@@ -35,7 +35,7 @@ Every forum object is an Ergo box that follows a common reputation-proof contrac
 
 ## Types
 
-The types of the forum are descriptors in `src/lib/descriptors/`. Each descriptor has **tags**, **prose** and a **formal**. Only the formal gives the identity: the id of a type is the blake2b-256 digest of its formal, and it is the R4 of its boxes. A change to the formal gives another type. `src/lib/ergo/types.ts` reads the descriptors and gives the ids (`DISCUSSION_TYPE_ID`, `COMMENT_TYPE_ID`, `SPAM_FLAG_TYPE_ID`). The description of a proof (the reserve box) uses the type `proof-description` of the `reputation-system` library (`PROOF_DESCRIPTION_TYPE_ID`).
+The types of the forum are descriptors in `src/lib/descriptors/`. Each descriptor has **tags**, **prose** and a **formal**. Only the formal gives the identity: the id of a type is the blake2b-256 digest of its formal, and it is the R4 of its boxes. A change to the formal gives another type. `src/lib/ergo/types.ts` reads the descriptors and gives the ids (`DISCUSSION_TYPE_ID`, `COMMENT_TYPE_ID`, `SPAM_FLAG_TYPE_ID`). The description of a proof (the reserve box) uses the type `proof-description` of the `sigma-reputation-system` library (`PROOF_DESCRIPTION_TYPE_ID`).
 
 | Type | Descriptor | R5 (object) | R9 (content) |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ The types of the forum are descriptors in `src/lib/descriptors/`. Each descripto
 
 **Text.** The text is CommonMark. A reader does not use a comment whose content does not start with its object. The HTML blocks and the raw HTML of the text show as text, never as HTML. A comment is published locked.
 
-**Note.** The content is bytes, and the object is not always UTF-8. The library `reputation-system` must write a `Uint8Array` content in R9 as it is. The forum checks this before it writes (`checkBytesContent`).
+**Note.** The content is bytes, and the object is not always UTF-8. The library `sigma-reputation-system` must write a `Uint8Array` content in R9 as it is. The forum checks this before it writes (`checkBytesContent`).
 
 ## Object Types and How They Map to Registers
 
@@ -85,7 +85,7 @@ The types of the forum are descriptors in `src/lib/descriptors/`. Each descripto
 
 # Reputation proof (Profile) details
 
-A **profile** is a reputation proof represented on-chain by a set of boxes that: (1) include the same reputation token id in Token(0), and (2) share the same ErgoTree (the reputation proof contract of the `reputation-system` library). This makes it easy to discover and group all boxes that represent the same profile.
+A **profile** is a reputation proof represented on-chain by a set of boxes that: (1) include the same reputation token id in Token(0), and (2) share the same ErgoTree (the reputation proof contract of the `sigma-reputation-system` library). This makes it easy to discover and group all boxes that represent the same profile.
 
 Register roles important for profiles:
 
@@ -129,7 +129,7 @@ Although each user action produces an immutable on-chain box, **rendering, threa
 
 1. **Create a Profile (reputation proof)**
 
-   * User calls `createProfileBox()` (it uses `create_proof` of the `reputation-system` library) and mints/acquires the reputation token.
+   * User calls `createProfileBox()` (it uses `create_proof` of the `sigma-reputation-system` library) and mints/acquires the reputation token.
    * The client publishes a PROFILE box with `R6=false` so future profile updates are allowed.
 
 2. **Post a Topic**

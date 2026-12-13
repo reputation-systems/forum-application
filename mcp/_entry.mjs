@@ -5,7 +5,7 @@
  * `src/lib/ergo/*`. `mcp/build.mjs` runs esbuild over this entry to emit a single
  * Node-loadable ESM module (`mcp/_generated/lib.bundle.mjs`) with the browser-only
  * bits aliased away (`$app/environment`, `dompurify`, `marked`) and
- * `reputation-system` redirected to its Node entry (`reputation-system/node`,
+ * `sigma-reputation-system` redirected to its Node entry (`sigma-reputation-system/node`,
  * kept external).
  *
  * The point: the forum read business logic (recursive comment fetch, the

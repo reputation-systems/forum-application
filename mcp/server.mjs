@@ -5,7 +5,7 @@
  * Exposes the FULL operational surface of the forum library over MCP stdio, so
  * any MCP-aware client (Claude, IDEs, agents) can read the on-chain discussion
  * graph AND post to it. Forum writes are reputation opinions, so writes funnel
- * through `reputation-system/node`'s signer abstraction (see mcp/lib.mjs;
+ * through `sigma-reputation-system/node`'s signer abstraction (see mcp/lib.mjs;
  * FORUM_SIGNER_MODE=seed submits autonomously, =unsigned returns the unsigned
  * tx for an external wallet). Tool definitions and handlers are shared with the
  * HTTP service in mcp/tools.mjs — there is no re-implementation here.

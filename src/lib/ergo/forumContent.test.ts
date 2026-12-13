@@ -10,7 +10,7 @@ import {
     topicIdFromPair,
     topicObject
 } from './forumContent';
-import { BLAKE2B_256_HASH_TYPE_ID, opinionId } from 'reputation-system';
+import { BLAKE2B_256_HASH_TYPE_ID, opinionId } from 'sigma-reputation-system';
 import { uint8ArrayToHex } from './utils';
 
 const hex = (bytes: Uint8Array) => uint8ArrayToHex(bytes);

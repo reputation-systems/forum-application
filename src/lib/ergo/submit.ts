@@ -6,11 +6,11 @@ import {
     create_proof,
     create_opinion,
     type ObjectInput
-} from "reputation-system";
+} from "sigma-reputation-system";
 
 /**
  * Generates or modifies a reputation proof by building and submitting a transaction.
- * This is now a wrapper around the reputation-system library.
+ * This is now a wrapper around the sigma-reputation-system library.
  * The content can be bytes (a Uint8Array): the library writes them in R9 as they are.
  */
 export async function generate_reputation_proof(

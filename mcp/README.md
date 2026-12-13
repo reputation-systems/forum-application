@@ -26,7 +26,7 @@ constants) are gone.
 
 | import | handling | why |
 | --- | --- | --- |
-| `reputation-system` | external → `reputation-system/node` | reads resolve the **same** installed package that writes use at runtime (no drift); no tx-builder graph inlined |
+| `sigma-reputation-system` | external → `sigma-reputation-system/node` | reads resolve the **same** installed package that writes use at runtime (no drift); no tx-builder graph inlined |
 | `$app/environment` | `_stubs/app-environment.mjs` (`browser=false`) | SvelteKit virtual module; headless is never a browser |
 | `dompurify` | `_stubs/dompurify.mjs` (passthrough) | nothing is rendered to a DOM — no XSS surface |
 | `marked` | `_stubs/marked.mjs` (passthrough) | **the headless surface returns RAW on-chain markdown, not rendered HTML** |
@@ -43,7 +43,7 @@ is what an agent/REST consumer wants — not browser HTML.
 - `_generated/lib.bundle.mjs` — the committed bundle.
 - `core.mjs` — **thin** adapter: re-exports the bundle's forum reads + constants,
   points the bundled `explorer_uri`/`SPAM_LIMIT` stores at the configured env, and
-  adds a few generic `reputation-system/node` passthroughs (type list, proof
+  adds a few generic `sigma-reputation-system/node` passthroughs (type list, proof
   list, raw box search, block timestamp) — exposing the library, not duplicating it.
 - `lib.mjs` — signer factory (`FORUM_SIGNER_MODE=seed|unsigned`), proof-box
   resolution, result normalization.
@@ -54,7 +54,7 @@ is what an agent/REST consumer wants — not browser HTML.
 ## Run
 
 ```sh
-npm install          # @modelcontextprotocol/sdk + reputation-system (+ esbuild devDep)
+npm install          # @modelcontextprotocol/sdk + sigma-reputation-system (+ esbuild devDep)
 npm run build:mcp    # regenerate _generated/lib.bundle.mjs from src/ (only when src reads change)
 npm run mcp          # serve MCP over stdio
 ```

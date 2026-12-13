@@ -81,8 +81,8 @@ local dev and inside the sealed VM. The read logic itself lives once in
 
 ## Packaging
 
-`reputation-system` is the canonical upstream **github pin**
-(`github:reputation-systems/reputation-system`) — the same dependency used by the
+`sigma-reputation-system` is the canonical upstream **github pin**
+(`github:reputation-systems/sigma-reputation-system`) — the same dependency used by the
 root app and `../mcp`, so reads and writes resolve one installed package (no
 drift). The old vendored `reputation-system-0.0.1.tgz` has been **removed**; the
 Docker build now installs the dependency from git (`npm install --omit=dev`).
@@ -90,8 +90,8 @@ Docker build now installs the dependency from git (`npm install --omit=dev`).
 standard Celaut `.service` layout; the packer exports the image filesystem and
 seals the VM to `api.ergoplatform.com` only.
 
-> Note: installing the git pin builds `reputation-system` via its `svelte-package`
+> Note: installing the git pin builds `sigma-reputation-system` via its `svelte-package`
 > `prepare` step. If a clean CI/Docker build hits an upstream build flake, pin a
-> known-good commit (e.g. `github:reputation-systems/reputation-system#<sha>`) or
+> known-good commit (e.g. `github:reputation-systems/sigma-reputation-system#<sha>`) or
 > commit a `package-lock.json` resolving to one — the same way the sibling
 > `source-application` service pins its lock.

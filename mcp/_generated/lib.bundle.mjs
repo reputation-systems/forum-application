@@ -463,7 +463,7 @@ import {
   opinionTypeFromDescriptor,
   typeRegistry,
   PROOF_DESCRIPTION_TYPE_ID
-} from "reputation-system/node";
+} from "sigma-reputation-system/node";
 
 // src/lib/descriptors/forum-discussion.descriptor
 var forum_discussion_default = "tags: forum-discussion, forum comment, discussion comment\n\nA comment on a topic of the forum application. The object is the id of the topic:\nHash.type then Hash.value of the bytes of the thing that people talk about, with any\nhash. The type does not say what the thing is: the application that shows the forum\ngives it. For example, a registry of objectives uses the formal of an objective, the\ncontent of a benchmark or of a result, or a serialized Service. A topic that has no bytes\nof its own uses the bytes of a text that names it.\n\nThe content is the object, then the text of the comment in CommonMark. The content holds\nthe object, so the id of the opinion (the concept opinion-id) gives the topic and the\ntext together. A reply (forum-comment) and a report of spam (forum-spam-flag) name the\ncomment by this id, not by the id of a box: on a ledger, the id of a box can change, and\na box id is a value of one ledger. Two comments with the same text on the same topic are\none comment, and their weights add.\n\nA positive opinion says that the author agrees with the topic, and a negative opinion\nsays that the author does not. A reader shows the text as CommonMark, and it does not run\nthe HTML of the text. A reader counts the reports of spam of the comment to decide if it\nshows the comment.\n\nThe type does not depend on a ledger. The forum application publishes these boxes locked\non a ledger whose protocol can lock a box, so the author cannot change the comment after\nit publishes it. The publisher selects the lock for each box: it is not a part of the\ntype.\n\n=== formal\nabout=a comment on the topic whose id is the object: positive, the author agrees with the topic; negative, the author does not\nclass=0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:2fa35594ec265ba309faa3a60dd83442646a2fc9c0300650eef442fd0d6365e2\ncontent=the bytes of the object, then the bytes, in the characters of the concept 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7c49d47cd0e6c95f4ad7101fb98ef1ba156502a2e17aa5085feacc5f25df44cb, of the text of the comment, in the form of the document 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7bd88ca0fa924333392edd1f395232e922bc1b9e9a60c299498601b6218f279b, with no other byte\nid=0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:c7324014759a1dace8a020afef55965ba6902700dc0516e7ed6e8d29016b76c1\nname=forum-discussion\nobject=Hash.type then Hash.value of the bytes of the thing that people talk about, with no other byte: Hash.value is the digest of those bytes with the hash whose type is Hash.type, and the two have the same length; the type does not give what the thing is\nreader=a reader does not use an opinion whose content does not start with the object; it shows the text in the form of the document 0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8:7bd88ca0fa924333392edd1f395232e922bc1b9e9a60c299498601b6218f279b, and it shows the HTML blocks and the raw HTML that that document defines as text, not as HTML\n";
@@ -517,7 +517,7 @@ var PROOF_TOTAL_SUPPLY = 99999999;
 var SPAM_LIMIT = createPersistedStore("spam_limit", "0");
 
 // src/lib/ergo/object.ts
-import "reputation-system/node";
+import "sigma-reputation-system/node";
 
 // src/lib/ergo/store.ts
 var address = writable(null);
@@ -569,7 +569,7 @@ async function renderCommonMark(text) {
 }
 
 // src/lib/ergo/forumContent.ts
-import { BLAKE2B_256_HASH_TYPE_ID, MAX_INLINE_CONTENT_BYTES, digestOf, encodeContent, opinionId } from "reputation-system/node";
+import { BLAKE2B_256_HASH_TYPE_ID, MAX_INLINE_CONTENT_BYTES, digestOf, encodeContent, opinionId } from "sigma-reputation-system/node";
 function idToBytes(id) {
   const bytes = /^[0-9a-fA-F]+$/.test(id) ? hexToBytes(id) : null;
   if (!bytes || bytes.length === 0) {
@@ -644,7 +644,7 @@ async function checkBytesContent() {
   const encoded = await encodeContent(probe);
   if (encoded.r9.length !== probe.length || encoded.r9.some((byte, i) => byte !== probe[i])) {
     throw new Error(
-      "The installed reputation-system does not accept a Uint8Array as content, so it cannot write the content of a comment. Use a version that does."
+      "The installed sigma-reputation-system does not accept a Uint8Array as content, so it cannot write the content of a comment. Use a version that does."
     );
   }
 }
@@ -655,7 +655,7 @@ import {
   searchBoxes,
   fetchAllUserProofs,
   parseR6
-} from "reputation-system/node";
+} from "sigma-reputation-system/node";
 var TEXT_BY_DIGEST = "[The text of this comment is stored by its digest and is not available here]";
 function isContentById(box) {
   return parseR6(box.additionalRegisters.R6?.serializedValue)?.id === true;

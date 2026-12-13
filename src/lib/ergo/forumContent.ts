@@ -7,7 +7,7 @@
  * - The content of a comment or of a reply is the object, then the text in CommonMark.
  *   The id of a comment is the blake2b-256 digest of its content.
  */
-import { BLAKE2B_256_HASH_TYPE_ID, MAX_INLINE_CONTENT_BYTES, digestOf, encodeContent, opinionId } from 'reputation-system';
+import { BLAKE2B_256_HASH_TYPE_ID, MAX_INLINE_CONTENT_BYTES, digestOf, encodeContent, opinionId } from 'sigma-reputation-system';
 import { hexToBytes, uint8ArrayToHex } from './utils';
 
 /** Reads a string in base 16 as bytes. Throws if it is not base 16 or if it is empty. */
@@ -118,7 +118,7 @@ export async function checkBytesContent(): Promise<void> {
     const encoded = await encodeContent(probe);
     if (encoded.r9.length !== probe.length || encoded.r9.some((byte, i) => byte !== probe[i])) {
         throw new Error(
-            "The installed reputation-system does not accept a Uint8Array as content, so it cannot write the content of a comment. Use a version that does."
+            "The installed sigma-reputation-system does not accept a Uint8Array as content, so it cannot write the content of a comment. Use a version that does."
         );
     }
 }
