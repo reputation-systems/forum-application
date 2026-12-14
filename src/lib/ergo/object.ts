@@ -1,4 +1,4 @@
-import { type ReputationProof, type RPBox, type OpinionType } from "sigma-reputation-system";
+import { objectKey, type ReputationProof, type RPBox, type OpinionType } from "sigma-reputation-system";
 export { type ReputationProof, type RPBox, type OpinionType };
 import { get } from 'svelte/store';
 import { proofs, compute_deep_level } from "./store";
@@ -57,6 +57,8 @@ function computeBoxReputation(
     deep_level: number
 ): number {
     if (parent_proof.types[0]?.name.includes("Proof-by-Token")) {
+        // The object of a pointer to a proof is the id of the proof: R5 in mode raw.
+        if (box.object_mode === "digest") return 0.00;
         const pointed_token_id = box.object_pointer;
         if (pointed_token_id === parent_proof.token_id) return 0.00;
 
@@ -68,6 +70,7 @@ function computeBoxReputation(
             return 0.00;
         }
     } else {
-        return box.object_pointer === target_object_pointer ? 1.00 : 0.00;
+        // One object has one key in the two modes of R5.
+        return objectKey(box.object_pointer, box.object_mode === "digest") === objectKey(target_object_pointer, false) ? 1.00 : 0.00;
     }
 }

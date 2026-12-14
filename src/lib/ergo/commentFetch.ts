@@ -38,7 +38,7 @@ interface ApiBox {
 const TEXT_BY_DIGEST = "[The text of this comment is stored by its digest and is not available here]";
 
 function isContentById(box: ApiBox): boolean {
-  return parseR6(box.additionalRegisters.R6?.serializedValue)?.id === true;
+  return parseR6(box.additionalRegisters.R6?.serializedValue)?.content_digest === true;
 }
 
 /**

@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "sigma-reputation-system": "github:reputation-systems/sigma-reputation-system#0082211bfa3631edecf4c13b720629fe1adf0b99"
+    "sigma-reputation-system": "github:reputation-systems/sigma-reputation-system#57d43b1594af3ccd3c0250f31a3bfe309fed44fe"
   },
   "devDependencies": {
     "esbuild": "^0.18.20"

@@ -19,7 +19,7 @@ Every forum object is an Ergo box that follows a common reputation-proof contrac
 * **R5**: `Coll[Byte]` -> `object`
 
   * Purpose: type-specific identifier (see *Types & semantics* below).
-* **R6**: `(Boolean, Boolean)` -> `(locked, id)`
+* **R6**: `(Boolean, (Boolean, Boolean))` -> `(locked, (object_digest, content_digest))`. `object_digest` is the mode of R5 (the forum always uses `false`: R5 is the object), and `content_digest` is the mode of R9.
 
   * `locked`: lock status. DISCUSSION, COMMENT and SPAM_FLAG boxes are **locked** (`true`). PROFILE is **unlocked** (`false`) so it can be updated. A locked box cannot be unlocked, and its content and polarity cannot change.
   * `id`: the mode of R9. The forum publishes its boxes in mode **inline** (`false`): R9 holds the text. In mode `id` (`true`), R9 holds the digest of the content, and the forum shows that the text is not available.
@@ -55,7 +55,7 @@ The types of the forum are descriptors in `src/lib/descriptors/`. Each descripto
 * **PROFILE** (`proof-description`)
 
   * `R5`: `profile_token_id` (the id of the proof token, the same as the token in Token(0)). A box with this object is a reserve box.
-  * `R6`: `(false, false)` (profiles are updatable).
+  * `R6`: `(false, (false, false))` (profiles are updatable).
   * `R8`: ignored.
   * `R9`: profile data (username, bio, reputation metadata).
   * `Token(0)`: includes reputation token id and available amount (and optionally extra tokens/erg locked by this profile contract box).
@@ -63,21 +63,21 @@ The types of the forum are descriptors in `src/lib/descriptors/`. Each descripto
 * **DISCUSSION** (`forum-discussion`: a comment on a discussion attached to an object in the ecosystem)
 
   * `R5`: the id of the topic: Hash.type then Hash.value of the bytes of the thing that people talk about (the app gives the thing, for example the formal of an objective).
-  * `R6`: `(true, false)` (locked — immutable box).
+  * `R6`: `(true, (false, false))` (locked — immutable box).
   * `R8`: `Boolean` (opinion flag — true/false; semantic meaning is app-defined, e.g. positive/negative).
   * `R9`: the content: the bytes of the object (`R5`), then the text of the comment in CommonMark.
 
 * **COMMENT** (`forum-comment`: a reply)
 
   * `R5`: the id of the parent comment (the digest of its content, 32 bytes). Replies do not use the box id: a box id is a value of one ledger.
-  * `R6`: `(true, false)` (locked — immutable reply box).
+  * `R6`: `(true, (false, false))` (locked — immutable reply box).
   * `R8`: `Boolean` (opinion flag — optional app semantics).
   * `R9`: the content: the bytes of the object (`R5`), then the text of the reply in CommonMark.
 
 * **SPAM_FLAG** (`forum-spam-flag`)
 
   * `R5`: the id of the comment that it reports (32 bytes), not a box id.
-  * `R6`: `(true, false)` (locked).
+  * `R6`: `(true, (false, false))` (locked).
   * `R8`: always `true`.
   * `R9`: empty.
 
@@ -117,7 +117,7 @@ Although each user action produces an immutable on-chain box, **rendering, threa
 
 * The client reads profile boxes and associated locked funds/tokens (Token(0) amounts) to compute a reputation score.
 * Filtering options can include: only show content posted by profiles with at least X locked erg/tokens, or boost messages from high-reputation profiles.
-* Because profiles are updatable (R6 = (false, false)), the UI must handle profile creation, edits, and new reputation boxes gracefully.
+* Because profiles are updatable (R6 = (false, (false, false))), the UI must handle profile creation, edits, and new reputation boxes gracefully.
 
 ## Moderation & UX
 
